@@ -360,7 +360,7 @@
   async function act(action,target) {
     if(locked)return;
     if(!admin && !['signin'].includes(action))return;
-    if(action==='toggle') {toggleEditor(!opened);return;}
+    if(action==='toggle') { if(window.MSPAdvisorIntegrated?.isAdmin?.() && typeof window.switchView==='function') { window.switchView('admin'); window.MSPVisualCatalogueEditor?.showDrafts?.(); } else notify('Sign in as an administrator to manage the catalogue.',true); return; }
     if(action==='close') {toggleEditor(false);return;}
     if(action==='select') {selectedCode=target.dataset.code;tab='overview';renderList();renderEditor();return;}
     if(action==='tab') {tab=target.dataset.tab;renderEditor();return;}

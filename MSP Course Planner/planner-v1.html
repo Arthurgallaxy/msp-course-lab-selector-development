@@ -40,7 +40,9 @@
             --g3: #CBD5E1;
             --g4: #94A3B8;
             --g5: #64748B;
+            --g6: #445269;
             --g7: #334155;
+            --g8: #212C3E;
             --g9: #0F172A;
             --sa-bg: #EFF6FF;
             --sa: #1D4ED8;
@@ -4252,8 +4254,125 @@
             border-color: var(--g2);
         }
 
+        /* Two-column course and practical dropdowns */
+        .sw.choice-enhanced::after { display:none; }
+        .sw.choice-enhanced > select { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+
+        .choice-button {
+            display:grid;
+            grid-template-columns:minmax(0,1fr) minmax(110px,35%) 14px;
+            align-items:center;
+            gap:10px;
+            width:100%;
+            min-height:43px;
+            padding:10px 12px;
+            background:#fff;
+            border:1.5px solid var(--g2);
+            border-radius:var(--rs);
+            color:var(--g9);
+            font:inherit;
+            font-size:13px;
+            cursor:pointer;
+            text-align:left;
+        }
+
+        .choice-button:hover { border-color:var(--g3); }
+        .choice-button:focus-visible { outline:2px solid var(--navy); outline-offset:2px; }
+        .choice-button:disabled { opacity:.55; cursor:not-allowed; }
+
+        .choice-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .choice-summary { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--g5); font-size:10px; text-align:right; }
+        .choice-chevron { text-align:right; color:var(--g4); }
+
+        .choice-menu {
+            position:absolute;
+            top:calc(100% + 5px);
+            left:0;
+            width:100%;
+            max-height:min(380px,60vh);
+            overflow:auto;
+            z-index:150;
+            padding:5px;
+            border:1px solid var(--g2);
+            border-radius:9px;
+            background:#fff;
+            box-shadow:0 12px 32px rgba(1,27,60,.18);
+        }
+
+        .choice-menu[hidden] { display:none; }
+        .choice-open { position:relative; z-index:50; overflow:visible !important; }
+
+        .choice-head, .choice-row {
+            display:grid;
+            grid-template-columns:minmax(0,1fr) minmax(135px,38%);
+            align-items:center;
+            gap:12px;
+        }
+
+        .choice-head {
+            padding:8px 10px;
+            color:var(--g5);
+            font-size:10px;
+            font-weight:700;
+            text-transform:uppercase;
+        }
+
+        .choice-head span:last-child { text-align:right; }
+
+        .choice-group {
+            padding:8px 10px 5px;
+            margin-top:5px;
+            background:var(--g0);
+            border-radius:5px;
+            color:var(--g5);
+            font-size:10px;
+            font-weight:700;
+        }
+
+        .choice-row {
+            width:100%;
+            padding:9px 10px;
+            border:0;
+            border-radius:6px;
+            background:#fff;
+            color:var(--g9);
+            text-align:left;
+            font:inherit;
+            cursor:pointer;
+        }
+
+        .choice-row:hover, .choice-row:focus-visible { background:var(--g0); outline:none; }
+        .choice-row[aria-checked="true"] { background:rgba(1,27,60,.07); }
+        .choice-row:disabled { opacity:.45; cursor:not-allowed; }
+
+        .choice-title { min-width:0; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+        .choice-status { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+
+        .choice-tag {
+            padding:3px 6px;
+            border-radius:4px;
+            background:var(--g1);
+            color:var(--g6);
+            font-size:10px;
+            font-weight:600;
+            line-height:1.35;
+        }
+
+        .choice-tag.ok { background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-bd);}
+        .choice-tag.bad { background:var(--err-bg); color:var(--err); border:1px solid var(--err-bd);}
+        .choice-tag.warn { background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-bd);}
+
+        @media (max-width:560px) {
+            .choice-head, .choice-row { grid-template-columns:minmax(0,1fr) minmax(95px,42%); gap:7px; }
+            .choice-title { font-size:11px; }
+            .choice-tag { font-size:9px; padding:3px 4px; }
+            .choice-button { grid-template-columns:minmax(0,1fr) minmax(70px,32%) 12px; gap:5px; }
+        }
+
     </style>
     <link rel="stylesheet" href="advisor/integrated.css">
+    <link rel="stylesheet" href="advisor/catalogue-editor.css">
+    <link rel="stylesheet" href="advisor/visual-catalogue-editor.css">
 </head>
 <body>
 <div class="app-layout">
@@ -4307,7 +4426,6 @@
                         d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
                 <span class="sb-text">Course Catalogue<span class="sb-hint">Browse all courses</span></span>
             </a>
-
             <!-- MSP INTEGRATED ADVISOR NAV -->
             <button type="button" class="sb-link" id="mspAccountLink" data-msp-action="account">
                 <span class="sb-ico" aria-hidden="true">&#128100;</span>
@@ -4394,7 +4512,7 @@
         </section>
         <div class="sb-footer">
             <img id="logoMain" src="assets/logo-main.png" alt="msp" class="logo-main">
-            <div class="sb-privacy">Your transcript, grades and GPA stay in your browser. Selected plans are sent to your advisor only when you press Send.</div>
+            <div class="sb-privacy">Your transcript, grades and GPA stay in your browser. Selected plans are sent to your study advisor only when you submit them.</div>
         </div>
     </aside>
 
@@ -4620,7 +4738,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- MSP INTEGRATED ADVISOR SEND -->
                 <div class="card" id="mspSendArea">
                     <div class="card-h"><div class="step">&#9993;</div><h2>Send your plans to your study advisor</h2></div>
@@ -4667,10 +4784,10 @@
             </div>
             <!-- MSP ADMIN DASHBOARD: visible only to verified Supabase admin accounts -->
             <div id="view-admin" class="view">
-                <div class="card"><div class="card-h"><div class="step">&#9881;</div><h2>Administration</h2>
-                    <span class="hint">Feedback &amp; advisor access</span></div>
+                <section id="visualCatalogueAdmin" aria-label="Visual catalogue editor"></section>
+                <details class="card" style="margin-top:18px"><summary class="card-h" style="cursor:pointer;font-weight:650">Other administration tools and legacy catalogue editor</summary>
                     <div class="card-b" id="mspAdminBody"><p class="msp-caption">Sign in with an admin account to manage reports.</p></div>
-                </div>
+                </details>
             </div>
             <!-- ═══ VIEW: INFO ═══ -->
             <div id="view-info" class="view">
@@ -4685,7 +4802,7 @@
         </main>
 
         <footer>
-            <div class="ft-privacy">Your transcript is processed locally. Selected plans are sent to your study advisor only when you explicitly submit them.
+            <div class="ft-privacy">Your transcript is processed locally. Selected plans are sent to your study advisor only if you choose to submit them.
             </div>
             <div style="font-size:10px;color:var(--g4);margin-top:2px">This tool is for planning purposes only and does
                 not replace official academic advising. Always verify with your Academic Advisor.
@@ -4729,7 +4846,6 @@
             canDismiss: false
         }
     };
-
 
     function getWaiverEmailLink(course, missingPrereqs, periodOverride = currentPeriod) {
         const coordName = course.Coordinator || "Coordinator";
@@ -4958,7 +5074,6 @@
         return 0;
     }
 
-
     async function checkForUpdates() {
         try {
             const response = await fetch(`${updateurl}?t=${Date.now()}`);
@@ -5009,7 +5124,6 @@
         }
     }
 
-
     function snoozeUpdatePrompt(version, priority) {
         const cleanVersion = String(version || '').trim();
         const cleanPriority = String(priority || 'low').trim().toLowerCase();
@@ -5031,7 +5145,6 @@
         const modal = document.getElementById('updatePrompt');
         if (modal) modal.remove();
     }
-
 
     function showUpdatePrompt(updateInfo) {
         const existing = document.getElementById('updatePrompt');
@@ -5079,7 +5192,6 @@
         document.body.appendChild(modal);
     }
 
-
     function shouldShowUpdate(updateInfo) {
         const latestVersion = String(updateInfo.latestVersion || '').trim();
         const priority = String(updateInfo.priority || 'low').trim().toLowerCase();
@@ -5095,7 +5207,6 @@
         return Date.now() >= snoozeUntil;
     }
 
-
     function escapeHTML(value) {
         return String(value)
             .replaceAll('&', '&amp;')
@@ -5104,7 +5215,6 @@
             .replaceAll('"', '&quot;')
             .replaceAll("'", '&#039;');
     }
-
 
     function escapeAttribute(value) {
         return escapeHTML(value);
@@ -5577,6 +5687,14 @@
 
     const HUMANITIES_CODES = ['INT2007', 'INT3001', 'HUM2051', 'INT2013', 'INT3012'];
     const CORE_CODES = ['BIO1101', 'CHE1101', 'PHY1101', 'INT1101', 'PRA1101', 'PRA1102', 'PRO1101'];
+    // Named prerequisite requirements are separate from field-course bundles (BUNDLES).
+    // Keep the standalone planner's default until a published catalogue overrides it.
+    const DEFAULT_PREREQUISITE_BUNDLES = {
+        'core 1000-level': ['BIO1101', 'CHE1101', 'PHY1101', 'INT1101']
+    };
+    let PREREQUISITE_BUNDLES = structuredClone(DEFAULT_PREREQUISITE_BUNDLES);
+
+
 
     let courses = [], labs = [], bundledItems = [], cfgV = '', cfgP = '', cfgY = '';
     let reversePrereqIndex = {};
@@ -5660,7 +5778,6 @@
         return route;
     }
 
-
     function saveProjectionRoute() {
         if (typeof tutorialDemoMode !== 'undefined' && tutorialDemoMode) {
             return;
@@ -5670,7 +5787,6 @@
             localStorage.setItem(PROJECTION_ROUTE_KEY, JSON.stringify(projectionPlanByPeriod));
         } catch (_) {}
     }
-
 
     function setProjectionPlan(period, planKey) {
         if (!PERIOD_ORDER.includes(period) || !['', 'A', 'B', 'C'].includes(planKey)) {
@@ -5687,7 +5803,6 @@
             card.outerHTML = buildGraduationProjectionCard();
         }
     }
-
 
     function getProjectedModulesForPlan(period, planKey) {
         const plan = ALL_PLANS[period]?.[planKey];
@@ -5761,7 +5876,6 @@
             externalCount
         };
     }
-
 
     function calculateGraduationProjection() {
         const t = APP.transcript;
@@ -5870,6 +5984,7 @@
             humanitiesMet,
 
             btrEligible: projectedECTS >= r.btr.ectsForEligibility.required,
+            btrCompleted: r.btr.completed,
 
             scheduledModules,
             externalCount,
@@ -5893,7 +6008,6 @@
         };
     }
 
-
     function getProjectionPlanECTS(
         period,
         planKey
@@ -5911,13 +6025,11 @@
         );
     }
 
-
     function getProjectionPlanModuleCount(period, planKey) {
         const result = getProjectedModulesForPlan(period, planKey);
 
         return (result.modules.length + result.externalCount);
     }
-
 
     function buildGraduationProjectionCard() {
         const p = calculateGraduationProjection();
@@ -6036,6 +6148,10 @@
             needs.push('The Humanities general-education requirement is still not satisfied');
         }
 
+        if (!p.btrCompleted) {
+            needs.push('BTR has not been completed.');
+        }
+
         //Maximum matters as well
 
         if (p.introCourseExcess > 0) {
@@ -6054,13 +6170,17 @@
             needs.push(`All graduation requirements tracked by this planner would be satisfied if every selected module is passed.`);
         }
 
-        const btrHtml = p.btrEligible? `
+        const btrHtml = p.btrCompleted ? `
+            <div class="ac-tip">
+                ✓ BTR requirement completed.
+            </div>
+        ` : p.btrEligible ? `
             <div class="ac-tip">
                 ✓ After these scheduled modules,
                 you would have enough ECTS for
                 BTR eligibility.
             </div>
-        `: `
+        ` : `
             <div class="ac-warn">
                 ⚠ After these scheduled modules,
                 you would still need
@@ -6253,7 +6373,6 @@
         return PERIOD_ORDER.slice(0, index);
     }
 
-
     function isSwitchDeadlineOpen(period) {
         const deadline =
             DEADLINES_BY_PERIOD[period]?.switchISO;
@@ -6266,7 +6385,6 @@
 
         return Date.now() <= timestamp;
     }
-
 
     function plannedCodesForPeriod(period, planKey) {
         const plan = ALL_PLANS[period]?.[planKey];
@@ -6368,13 +6486,24 @@
     function parsePrerequisiteGroups(prereqStr) {
         return String(prereqStr || '')
             .split('+')
-            .map(group =>
-                group
+            .flatMap(group => {
+                const options = group
                     .split('/')
                     .map(code => code.trim())
-                    .filter(Boolean)
-            )
-            .filter(group => group.length);
+                    .filter(Boolean);
+
+                // Expand named prerequisite groups internally
+                if (options.length === 1) {
+                    const bundle =
+                        PREREQUISITE_BUNDLES[options[0].toLowerCase()];
+
+                    if (bundle) {
+                        return bundle.map(code => [code]);
+                    }
+                }
+
+                return options.length ? [options] : [];
+            });
     }
 
 
@@ -6708,7 +6837,6 @@
             .join('');
     }
 
-
     async function inspectPrerequisiteRoute(period, planKey){
         if (!PERIOD_ORDER.includes(period) || !['A','B','C'].includes(planKey)) {
             return;
@@ -6736,7 +6864,6 @@
         status.textContent = message;
         document.getElementById('plannerSaveRetry').hidden = kind !== 'error';
     }
-
 
     // MSP INTEGRATED ADVISOR BRIDGE: BEGIN
     // Never store a reviewed student's plan in the advisor's browser storage.
@@ -6877,7 +7004,6 @@
         }, 150);
     }
 
-
     function planForStorage(plan) {
         return {
             customLoad: plan.customLoad,
@@ -6889,7 +7015,6 @@
             bundle: plan.bundle
         };
     }
-
 
     function plansForStorage() {
         const result = {};
@@ -6974,11 +7099,9 @@
         }
     }
 
-
     function setPlannerBackupStatus(message) {
         document.getElementById('plannerBackupStatus').textContent = message;
     }
-
 
     function exportPlannerBackup() {
         if (!plannerReady) return;
@@ -6998,7 +7121,6 @@
             setPlannerBackupStatus('Couldn’t export the backup. Please try again.');
         }
     }
-
 
     function validatePlannerBackup(value) {
         const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -7046,7 +7168,6 @@
         }
         return { schemaVersion: value.schemaVersion, currentPeriod: value.currentPeriod, activePlan: value.activePlan, plans };
     }
-
 
     async function importPlannerBackup(input) {
         const file = input.files?.[0];
@@ -7101,7 +7222,6 @@
             .filter(Boolean);
     }
 
-
     function selectedSkills() {
         const p = PLANS[act];
         return p.skills
@@ -7109,7 +7229,6 @@
             .map(code => labs.find(l => l.Code === code))
             .filter(Boolean);
     }
-
 
     function selectedCoursesForPlan(k) {
         const p = PLANS[k];
@@ -7126,7 +7245,6 @@
             .filter(Boolean);
     }
 
-
     function selectedSkillsForPlan(k) {
         const p = PLANS[k];
         return p.skills
@@ -7134,7 +7252,6 @@
             .map(code => labs.find(l => l.Code === code))
             .filter(Boolean);
     }
-
 
     function toggleCustomLoad() {
         const toggle = document.getElementById('customLoadToggle');
@@ -7202,7 +7319,6 @@
         schedulePlannerStateSave();
     }
 
-
     function syncCustomLoadToggle() {
         const toggle = document.getElementById('customLoadToggle');
         const controls = document.getElementById('customLoadControls');
@@ -7267,7 +7383,6 @@
         }
     };
 
-
     function emptyPlan() {
         return {
             customLoad: false,
@@ -7280,7 +7395,6 @@
             bundle: ''
         };
     }
-
 
     function reconcilePlanWithCurrentData(plan) {
         const validCourses = new Set(courses.map(c => c.Code));
@@ -7307,7 +7421,6 @@
 
         return plan;
     }
-
 
     function normalizePlan(p) {
         if (!p || typeof p !== 'object' || Array.isArray(p)) {
@@ -7369,16 +7482,13 @@
         return result;
     }
 
-
     function getStudentGPA(){
         return APP.transcript?.computed?.currentCumGPA ?? null;
     }
 
-
     function getLoadRule(courseCount, skillCount) {
         return COURSE_LOAD_RULES?.[courseCount]?.[skillCount] || { allowed: false };
     }
-
 
     function isLoadSelectable(courseCount, skillCount) {
         const rule = getLoadRule(courseCount, skillCount);
@@ -7387,7 +7497,6 @@
         const gpa = getStudentGPA();
         return !(rule.minGpa && gpa !== null && gpa < rule.minGpa);
     }
-
 
     function getLoadGpaWarning(courseCount, skillCount) {
         const rule = getLoadRule(Number(courseCount), Number(skillCount));
@@ -7414,7 +7523,6 @@
         return null;
     }
 
-
     function loadOptionLabel(courseCount, skillCount) {
         const rule = getLoadRule(courseCount, skillCount);
 
@@ -7427,13 +7535,11 @@
         return 'Allowed';
     }
 
-
     function validSkillCountsForCourses(courseCount) {
         return Object.keys(COURSE_LOAD_RULES[courseCount] || {})
             .map(Number)
             .filter(skillCount => getLoadRule(courseCount, skillCount).allowed);
     }
-
 
     function validCourseCountsForSkills(skillCount) {
         return Object.keys(COURSE_LOAD_RULES)
@@ -7441,6 +7547,18 @@
             .filter(courseCount => getLoadRule(courseCount, skillCount).allowed);
     }
 
+    function choose(widget, value) {
+        widget.select.value = value;
+
+        close(widget);
+
+        widget.select.dispatchEvent(
+            new Event('change', { bubbles: true })
+        );
+
+        refresh(widget);
+        widget.trigger.focus();
+    }
 
     function buildLoadDropdowns() {
         const p = PLANS[act];
@@ -7490,7 +7608,6 @@
         updateLoadNote();
     }
 
-
     function changeLoadFromCourses() {
         save();
 
@@ -7508,7 +7625,6 @@
 
         schedulePlannerStateSave();
     }
-
 
     function changeLoadFromSkills() {
         save();
@@ -7528,7 +7644,6 @@
         schedulePlannerStateSave();
     }
 
-
     function trimPlanSelections() {
         const p = PLANS[act];
 
@@ -7544,7 +7659,6 @@
             p.skills[i] = '';
         }
     }
-
 
     function updateLoadNote() {
         const p = PLANS[act];
@@ -7652,7 +7766,6 @@
         }));
     }
 
-
     function cleanPersonName(value) {
         return String(value || '')
             .normalize('NFC')
@@ -7663,14 +7776,12 @@
             .trim();
     }
 
-
     function parseEUDecimal(value) {
         if (value === null || value === undefined || value === '') return null;
 
         const n = parseFloat(String(value).replace(',', '.'));
         return Number.isFinite(n) ? n : null;
     }
-
 
     function parseGrade(value) {
         if (!value) return null;
@@ -7683,11 +7794,9 @@
         return Number.isFinite(n) ? n : null;
     }
 
-
     function isCourseCode(value) {
         return /^[A-Z]{2,4}\d{4}$/.test(String(value).trim());
     }
-
 
     function isDataToken(value) {
         const clean = String(value).trim().toUpperCase();
@@ -7695,14 +7804,14 @@
         return (/^\d+(?:[.,]\d+)?$/.test(clean) || clean === 'NG' || clean === 'NVD' || clean === 'FAIL');
     }
 
-
     function getModuleType(code) {
         const prefix = code.replace(/\d+/, '');
         const levelDigit = parseInt(code.match(/\d/)[0], 10);
         const level = levelDigit * 1000;
 
         let type = 'course';
-        if (prefix === 'PRA') type = 'skill';
+        if (prefix === 'BTR') type = 'btr';
+        else if (prefix === 'PRA') type = 'skill';
         else if (prefix === 'PRO') type = 'project';
 
         return {prefix, level, type};
@@ -7788,7 +7897,6 @@
         if (printMatch) result.student.printDate = printMatch[1].trim().split('/')[0].trim();
     }
 
-
     function parseSemesterStats(semester, text) {
         const gpaMatch = text.match(/Sem\s*GPA\s+(\d+[.,]\d+)/i);
         if (gpaMatch) semester.semGPA = parseEUDecimal(gpaMatch[1]);
@@ -7802,7 +7910,6 @@
             semester.cumLetter = cumMatch[2]?.toUpperCase() || '';
         }
     }
-
 
     function parseModuleRow(row){
         const items = row.items.sort((a,b) => a.x - b.x);
@@ -7865,7 +7972,6 @@
         };
     }
 
-
     function resetTranscriptUploadZone() {
         const uz = document.getElementById('dropZone');
         if (!uz) return;
@@ -7887,7 +7993,6 @@
         const btn = uz.querySelector('button');
         if (btn) btn.innerHTML = '&#128193; Choose PDF';
     }
-
 
     function formatGradeForDisplay(value, decimals = 1) {
         if (
@@ -7920,7 +8025,6 @@
         }
     }
 
-
     function saveManualModules(studentNumber, mods) {
         if (!studentNumber) return;
         try {
@@ -7928,7 +8032,6 @@
         } catch (_) {
         }
     }
-
 
     function addManualModule(input) {
         const t = APP.transcript;
@@ -7958,7 +8061,6 @@
         buildDashboard();
     }
 
-
     function removeManualModule(code) {
         const t = APP.transcript;
         if (!t || !t.manualModules) return;
@@ -7968,7 +8070,6 @@
         computeAggregates(t);
         buildDashboard();
     }
-
 
     function toggleManualForm(force) {
         const f = document.getElementById('manualForm');
@@ -7980,7 +8081,6 @@
             if (t) t.focus();
         }
     }
-
 
     function submitManualModule() {
         const title = document.getElementById('man-title').value;
@@ -8008,7 +8108,6 @@
         toggleManualForm(false);
     }
 
-
     function dismissAbroadPrompt() {
         const t = APP.transcript;
         if (!t) return;
@@ -8021,7 +8120,6 @@
         }
         buildDashboard();
     }
-
 
     function computeAggregates(data) {
         const allModules = [
@@ -8129,7 +8227,7 @@
                     introMax: {count: countByLevel(projectsP, 1000), max: 2, met: countByLevel(projectsP, 1000) <= 2}
                 },
                 btr: {
-                    completed: false,
+                    completed: passed.some(m => m.type === 'btr'),
                     eligible: btrEligible,
                     ectsForEligibility: {current: totalEarned, required: 145}
                 },
@@ -8146,7 +8244,6 @@
             }
         };
     }
-
 
     function formatGrade(grade) {
         if (typeof grade === 'number') return grade.toFixed(1);
@@ -8191,7 +8288,6 @@
             open
         );
     }
-
 
     function hasCompletedTutorial() {
         try {
@@ -8577,7 +8673,6 @@
 
         buildDashboard();
     }
-
 
     async function restoreTutorialDemoSession() {
         const snapshot =
@@ -9155,7 +9250,11 @@
         html += buildProgSection(`Projects (${r.projects.total.required} required)`, `${r.projects.total.count} / ${r.projects.total.required}`, r.projects.total.count / r.projects.total.required * 100, r.projects.total.met, projDetail, false, 'clipboard');
 
         // BTR
-        const btrDetail = r.btr.eligible ? '<div class="prog-sub" style="color:var(--ok)">You are eligible to start your BTR (>= 145 ECTS)</div>' : `<div class="prog-sub" style="color:var(--warn)">Need ${(145 - c.totalECTSEarned).toFixed(1)} more ECTS before BTR eligibility (requirement: 145 ECTS)</div>`;
+        const btrDetail = r.btr.completed
+            ? '<div class="prog-sub" style="color:var(--ok)">BTR successfully completed on your transcript.</div>'
+            : r.btr.eligible
+                ? '<div class="prog-sub" style="color:var(--warn)">BTR not yet completed. You are eligible to start your BTR (&ge; 145 ECTS).</div>'
+                : `<div class="prog-sub" style="color:var(--warn)">BTR not yet completed. Need ${(145 - c.totalECTSEarned).toFixed(1)} more ECTS before BTR eligibility (requirement: 145 ECTS).</div>`;
         html += buildProgSection('BTR (30 ECTS)', r.btr.completed ? 'Completed' : 'Not started', r.btr.completed ? 100 : 0, r.btr.completed, btrDetail, false, 'filetext');
 
         // General Education
@@ -9266,7 +9365,6 @@
         arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
     };
 
-
     function buildProgSection(title, summary, pct, met, body, startOpen, iconKey) {
         pct = Math.min(pct, 100);
         const barClass = met ? 'bar-ok' : pct > 60 ? 'bar-default' : 'bar-warn';
@@ -9285,7 +9383,6 @@
     <div class="prog-body" style="padding-top:12px">${body}</div>
   </div>`;
     }
-
 
     function buildGPAChart(t) {
         const sems = t.semesters.filter(s => s.cumGPA > 0);
@@ -9384,18 +9481,15 @@
   </div>`;
     }
 
-
     function toggleStatCard(el) {
         const wasOpen = el.classList.contains('sc-open');
         document.querySelectorAll('.stat-card.sc-open').forEach(c => c.classList.remove('sc-open'));
         if (!wasOpen) el.classList.add('sc-open');
     }
 
-
     function closeStatCard(closeBtn) {
         closeBtn.closest('.stat-card').classList.remove('sc-open');
     }
-
 
     function clearTranscript() {
         APP.transcript = null;
@@ -9477,18 +9571,15 @@
         });
     }
 
-
     function toggleSidebar() {
         document.getElementById('sidebar').classList.toggle('open');
         document.getElementById('sbOverlay').classList.toggle('show');
     }
 
-
     function closeSidebar() {
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('sbOverlay').classList.remove('show');
     }
-
 
     function showScreen(s) {
         document.getElementById('loading').style.display = s === 'ld' ? 'flex' : 'none';
@@ -9542,7 +9633,6 @@
         return 'P1';
     }
 
-
     async function switchPeriod(p) {
         if (!DATA_PATHS.periods[p]) return;
 
@@ -9580,11 +9670,6 @@
             load(csv);
 
             syncCustomLoadToggle();
-
-            // Default to Compare when switching periods during advisor review.
-            if (mspOriginalPlanner !== null && !cmpMode) {
-                toggleCmp();
-            }
         } catch (err) {
             renderScheduleFreshness({ source: 'unavailable' });
             console.error(`Could not load period ${p}:`, err);
@@ -9599,7 +9684,6 @@
             b.classList.toggle("current", b.getAttribute("data-p") === today);
         });
     }
-
 
     function load(text) {
         courses = [];
@@ -9675,7 +9759,6 @@
         showScreen('pl');
         renderScheduleFreshness();
         plannerReady = true;
-        window.MSPAdvisorIntegrated?.refreshSend();
         document.getElementById('plannerExport').disabled = false;
         document.getElementById('plannerImport').disabled = plannerStateReadOnly;
         savePlannerState();
@@ -9736,7 +9819,6 @@
         schedulePlannerStateSave();
     }
 
-
     function save() {
         const p = PLANS[act];
         if (p.bundle) return;
@@ -9780,7 +9862,6 @@
         return clean.charAt(0) + clean.slice(1).toLowerCase();
     }
 
-
     function sharedScheduleBlocks(a, b) {
         const aDays = new Set((a?.Days || []).map(normBlock));
         const bDays = new Set((b?.Days || []).map(normBlock));
@@ -9788,12 +9869,10 @@
         return [...aDays].filter(day => bDays.has(day));
     }
 
-
     function moduleDisplayName(item) {
         if (!item) return 'Unknown module';
         return `${item.Code} — ${item.Title}`;
     }
-
 
     function handleExternalInputKey(event, index) {
         const fieldOrder = [
@@ -9848,7 +9927,6 @@
         return buildExternalCourseObjectForPlan(act, index);
     }
 
-
     function buildExternalCourseObjectForPlan(planKey, index) {
         const p = PLANS[planKey];
         const ext = p.externalCourses?.[index];
@@ -9868,7 +9946,6 @@
             External: true
         };
     }
-
 
     function renderExternalCourseForm(index, rerender = false) {
         const p = PLANS[act];
@@ -10052,7 +10129,6 @@
         }
     }
 
-
     function saveExternalCourseOnly(index) {
         const p = PLANS[act];
 
@@ -10076,7 +10152,6 @@
         schedulePlannerStateSave();
     }
 
-
     function renderOtherExternalCourseForms(currentIndex) {
         const p = PLANS[act];
 
@@ -10088,7 +10163,6 @@
             }
         }
     }
-
 
     function refreshExternalCourse(index, rerender = false) {
         rebuildSkills();
@@ -10104,7 +10178,6 @@
             renderExternalCourseForm(index);
         }
     }
-
 
     function saveExternalCourse(index, rerender = false) {
         saveExternalCourseOnly(index);
@@ -10122,11 +10195,9 @@
         return g;
     }
 
-
     function activeBundleItems() {
         return bundleItemsForPlan(act);
     }
-
 
     function buildBundleCard() {
         const card = document.getElementById('bundlecard');
@@ -10186,12 +10257,10 @@
         card.classList.toggle('collapsed', !active);
     }
 
-
     function toggleBundleCollapse() {
         const card = document.getElementById('bundlecard');
         if (card) card.classList.toggle('collapsed');
     }
-
 
     function toggleBundle(bid, on) {
         const p = PLANS[act];
@@ -10209,7 +10278,6 @@
         schedulePlannerStateSave();
     }
 
-
     function applyBundleMode() {
         const on = !!PLANS[act].bundle;
 
@@ -10223,7 +10291,6 @@
             });
         });
     }
-
 
     function renderCourseFields() {
         const count = PLANS[act].courseCount;
@@ -10261,7 +10328,6 @@
         body.innerHTML = html;
     }
 
-
     function renderSkillFields() {
         const p = PLANS[act];
         const body = document.querySelector('#labcard .card-b');
@@ -10295,7 +10361,6 @@
 
         body.innerHTML = html;
     }
-
 
     function buildCourseSelect(index) {
         const s = document.getElementById(`c${index + 1}`);
@@ -10348,7 +10413,6 @@
         }
     }
 
-
     function groupBySlot(arr) {
         const g = {};
         arr.forEach(c => {
@@ -10398,15 +10462,27 @@
         });
     }
 
-
     function checkPrereqsMet(prereqStr, passedCodes) {
-        // Format: CODE1+CODE2 (AND), CODE1/CODE2 (OR)
-        const andGroups = prereqStr.split('+').map(g => g.trim());
-        return andGroups.every(group => {
-            const orCodes = group.split('/').map(c => c.trim());
-            return orCodes.some(code => passedCodes.has(code));
-        });
+        const groups = parsePrerequisiteGroups(prereqStr);
+
+        return groups.every(options =>
+            options.some(code => passedCodes.has(code))
+        );
     }
+
+
+    function getMissingPrerequisites(prereqStr, passedCodes) {
+        // Without a transcript, keep showing all prerequisites.
+        if (!passedCodes) return prereqStr;
+
+        return String(prereqStr || '')
+            .split('+')
+            .map(group => group.trim())
+            .filter(Boolean)
+            .filter(group => !checkPrereqsMet(group, passedCodes))
+            .join('+');
+    }
+
 
     // Co-requisite expressions use the same grammar as prerequisites: '+' = AND,
     // '/' = OR. E.g. PRA1102's CorequisiteOf is "BIO1101+INT1101" (both required).
@@ -10416,11 +10492,14 @@
     // selected in this plan, plus codes already passed on the student's transcript
     // (auto-waived).
     function coreqPresentCodes(courseArr, skillArr) {
-        return new Set(
-            [...courseArr, ...skillArr]
+        const passedCodes = APP.transcript?.computed?.passedCodes || new Set();
+
+        return new Set([
+            ...passedCodes,
+            ...[...courseArr, ...skillArr]
                 .filter(Boolean)
                 .map(item => item.Code)
-        );
+        ]);
     }
 
     // Build reverse prerequisite index: code -> list of items that require it.
@@ -10486,7 +10565,6 @@
         };
     }
 
-
     function getLabDayOptions(skill, usedCourseBlocks) {
         if (!skill || !Array.isArray(skill.Days)) return [];
 
@@ -10509,7 +10587,6 @@
             }))
             .filter(option => !option.blocks.some(block => usedCourseBlocks.has(block)));
     }
-
 
     function solveLabSchedule(skillArr, courseArr) {
         const usedCourseBlocks = new Set(
@@ -10585,7 +10662,6 @@
         };
     }
 
-
     function findLabOverlapConflicts(labsToSchedule, usedCourseBlocks) {
         const conflicts = [];
 
@@ -10620,11 +10696,9 @@
         return conflicts;
     }
 
-
     function gridKey(block) {
         return normBlock(block);
     }
-
 
     function labSchedulePanelNote(skill) {
         const p = PLANS[act];
@@ -10726,7 +10800,6 @@
             ? `<div class="ph" style="display:block">${notes.join('<br>')}</div>`
             : '';
     }
-
 
     function buildSkillSelect(index) {
         const s = document.getElementById(`lab${index + 1}`);
@@ -10853,11 +10926,9 @@
         return d.replace('AM', ' AM').replace('PM', ' PM');
     }
 
-
     function esc(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
-
 
     function buildPanelPrereqStatus(item) {
         if (
@@ -10875,6 +10946,15 @@
         const passedCodes =
             APP.transcript?.computed?.passedCodes ||
             new Set();
+
+
+        const missingPrereqText = formatPrereqs(
+            getMissingPrerequisites(
+                item.PrerequisiteCodes,
+                APP.transcript ? passedCodes : null
+            )
+        );
+
 
         const transcriptMet =
             !!APP.transcript &&
@@ -10993,7 +11073,7 @@
                     font-weight:600
                 ">
                     ❌ Missing prerequisite:
-                    ${prereqText}
+                    ${missingPrereqText}
                 </span>
             </div>
         `;
@@ -11058,7 +11138,6 @@
 
         return html;
     }
-
 
     function showPanel(item, id, isLab) {
         const el = document.getElementById(id);
@@ -11138,7 +11217,6 @@
             `<div style="font-size:12px;color:#78350F;margin-bottom:10px">Runs off-grid for the full period \u2014 not scheduled on the weekly Mon\u2013Fri timetable.</div>` +
             `<div>${codes}</div></div>`;
     }
-
 
     function buildTTHTML(courseArr, skillArr, compact) {
         const grid = {};
@@ -11265,7 +11343,6 @@
         return {cls: 'tok', txt: 'Ready'};
     }
 
-
     function updateTabIcons() {
         ['A', 'B', 'C'].forEach(k => {
             const t = document.getElementById('tab-' + k), ts = document.getElementById('ts-' + k);
@@ -11284,7 +11361,6 @@
         });
     }
 
-
     function normBlock(block) {
         return String(block || '')
             .trim()
@@ -11292,11 +11368,9 @@
             .replace(/\s+/g, '');
     }
 
-
     function blockDay(block) {
         return normBlock(block).replace(/AM$|PM$/, '');
     }
-
 
     function formatScheduleBlock(block) {
         const clean = normBlock(block);
@@ -11314,11 +11388,9 @@
         return `${dayLabel} ${time}`;
     }
 
-
     function isPracticalItem(item) {
         return /^PRA/.test(item?.Code || '') && !item.External;
     }
-
 
     function findScheduleOverlaps(items) {
         const conflicts = [];
@@ -11342,7 +11414,6 @@
 
         return conflicts;
     }
-
 
     function checkPrereqs() {
         const p = PLANS[act];
@@ -11680,6 +11751,12 @@
                 const manualConfirmed =
                     !!p.ack[item.Code];
 
+                const missingPrereqs = getMissingPrerequisites(
+                    item.PrerequisiteCodes,
+                    pc
+                );
+
+
                 const autoMet =
                     pc &&
                     checkPrereqsMet(
@@ -11820,7 +11897,7 @@
                     <strong>${item.Code} — ${item.Title}</strong>
                     you must have completed or have a waiver for:
                     <span class="pc">
-                        ${formatPrereqs(item.PrerequisiteCodes)}
+                        ${formatPrereqs(missingPrereqs)}
                     </span>.
                     <span class="ph">
                         You have confirmed this requirement.
@@ -11887,7 +11964,7 @@
                 <strong>${item.Code} — ${item.Title}</strong>
                 you must have completed or have a waiver for:
                 <span class="pc">
-                    ${formatPrereqs(item.PrerequisiteCodes)}
+                    ${formatPrereqs(missingPrereqs)}
                 </span>.
                 <span class="ph">
                     Check this box to confirm.
@@ -11902,7 +11979,7 @@
             <a
                 href="${getWaiverEmailLink(
                     item,
-                    item.PrerequisiteCodes
+                    missingPrereqs
                 )}"
                 class="btn-waiver"
                 target="_blank"
@@ -11956,13 +12033,11 @@
         updateTabIcons();
     }
 
-
     function acknowledgeCheck(code, v) {
         PLANS[act].ack[code] = v;
         checkPrereqs();
         buildSummary();
     }
-
 
     function formatPrereqs(s) {
         return s.split('+').map(pt => {
@@ -12087,7 +12162,6 @@
         btn.disabled = false;
     }
 
-
     function getPrerequisiteDisplayStatus(item) {
         if (
             !item?.Prerequisite ||
@@ -12154,7 +12228,6 @@
                     : 'Unconfirmed ⚠'
         };
     }
-
 
     function buildSummary() {
         const p = PLANS[act];
@@ -12593,13 +12666,11 @@
         }
     }
 
-
     function bundleItemsForPlan(k) {
         const bid = PLANS[k]?.bundle;
         if (!bid) return [];
         return bundledItems.filter(it => it.Bundle === bid);
     }
-
 
     function splitBundleItems(items) {
         return {
@@ -12607,7 +12678,6 @@
             skills: items.filter(it => /^PRA/.test(it.Code))
         };
     }
-
 
     function buildCmp() {
         const el = document.getElementById('cmpview');
@@ -12854,7 +12924,6 @@
         }
     };
 
-
     function parseMD(text) {
         descriptions = {};
         const blocks = text.split(/^---$/m).map(b => b.trim()).filter(b => b && !b.startsWith('#') && !b.startsWith('Source:'));
@@ -12914,7 +12983,6 @@
             descriptions[code] = desc;
         });
     }
-
 
     function buildFullCatalogueIndex() {
         const byCode = new Map();
@@ -12996,7 +13064,6 @@
         }
     }
 
-
     function buildPeriodChips() {
         const el = document.getElementById('periodChips');
 
@@ -13016,7 +13083,6 @@
         >${label}</button>
     `).join('');
     }
-
 
     function setCataloguePeriod(period) {
         catPeriod = period;
@@ -13071,7 +13137,6 @@
         }).join('');
     }
 
-
     function setCatalogueSubject(subject) {
         // Practicals cannot be combined with an individual subject.
         if (catFilter === 'PRA' && subject !== 'all') return;
@@ -13083,7 +13148,6 @@
         applyCatFilters();
     }
 
-
     function setCatFilter(f) {
         // An individual subject cannot be combined with Practicals.
         if (f === 'PRA' && catSubject !== 'all') return;
@@ -13094,7 +13158,6 @@
         buildSubjectChips();
         applyCatFilters();
     }
-
 
     function buildFilterChips() {
         const el = document.getElementById('filterChips');
@@ -13132,7 +13195,6 @@
     `;
         }).join('');
     }
-
 
     function applyCatFilters() {
         const query = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -13431,7 +13493,6 @@
         document.getElementById('resultCount').textContent = `Showing ${total} course${total !== 1 ? 's' : ''}`;
     }
 
-
     function toggleCard(code, event) {
         if (event && (event.target.closest('.detail-close') || event.target.closest('.star-btn'))) return;
         const el = document.getElementById('card-' + code);
@@ -13443,7 +13504,6 @@
             setTimeout(() => el.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 50);
         }
     }
-
 
     function closeCard(code) {
         const el = document.getElementById('card-' + code);
@@ -13487,7 +13547,6 @@
         }
     }
 
-
     function removeStar(code) {
         starredCourses.delete(code);
         saveStarred();
@@ -13507,7 +13566,6 @@
             applyCatFilters();
         }
     }
-
 
     function buildStarredPanel() {
         const el = document.getElementById('starredPanel');
@@ -13627,7 +13685,6 @@
             showPanel(skill, `pil${i + 1}`, true);
         }
     }
-
 
     function resetPlan() {
         PLANS[act] = emptyPlan();
@@ -13850,7 +13907,6 @@
         return items;
     }
 
-
     async function loadCrossPeriodData() {
         await Promise.all(
             PERIOD_ORDER.map(async period => {
@@ -13876,6 +13932,119 @@
         );
     }
 
+    // Supabase catalogue overlay. The standard files remain an offline fallback.
+    let MSP_CATALOGUE_LIVE = null;
+    let MSP_CATALOGUE_VERSION = 0;
+    let MSP_CATALOGUE_LOADED = false;
+    let MSP_CATALOGUE_ERROR = '';
+    let MSP_CATALOGUE_FETCH_CLIENT = null;
+
+    function mspCatalogueClient() {
+        const cfg = window.MSP_ADVISOR_CONFIG;
+        if (!cfg?.enabled || !cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase?.createClient) return null;
+        return MSP_CATALOGUE_FETCH_CLIENT ||= (window.MSPCatalogueSharedClient ||= window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey));
+    }
+
+    function mspCsvCell(value) {
+        const text = String(value ?? '');
+        return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    }
+
+    function mspOfferingsCsv(period, snapshot) {
+        const meta = snapshot.periodMeta?.[period] || {};
+        const header = ['Version','Period','ValidFrom','','','','','','',''].map(mspCsvCell).join(',');
+        const version = [meta.version || '1.0',period.substring(1),meta.validFrom || '2026-2027','','','','','','',''].map(mspCsvCell).join(',');
+        const cols = ['Slot','Code','Title','Coordinator','Corequisite','Prerequisite','Days','CorequisiteOf','PrerequisiteCodes','Bundle'];
+        const entries = (snapshot.periods?.[period] || []).map(it => [
+            it.Slot || '',it.Code || '',it.Title || '',it.Coordinator || '',
+            it.Corequisite === true || String(it.Corequisite).toUpperCase() === 'TRUE' ? 'TRUE' : 'FALSE',
+            it.Prerequisite === true || String(it.Prerequisite).toUpperCase() === 'TRUE' ? 'TRUE' : 'FALSE',
+            (it.Days || []).join(', '),it.CorequisiteOf || '',it.PrerequisiteCodes || '',it.Bundle || ''
+        ].map(mspCsvCell).join(','));
+        return [header,version,cols.join(','),...entries].join('\n') + '\n';
+    }
+
+    async function mspLoadPublishedCatalogue() {
+        const client = mspCatalogueClient();
+        if (!client) return null;
+        // New visual editor publication takes precedence when installed.
+        // Until its migration is applied, preserve the original editor's RPC.
+        let response = await Promise.race([
+            client.rpc('msp_catalogue_visual_public_snapshot'),
+            new Promise((_,reject) => setTimeout(() => reject(new Error('Catalogue request timed out')), 6500))
+        ]);
+        if (response.error || !response.data?.document) {
+            response = await Promise.race([
+                client.rpc('msp_catalogue_public_snapshot'),
+                new Promise((_,reject) => setTimeout(() => reject(new Error('Catalogue request timed out')), 6500))
+            ]);
+        }
+        if (response.error) throw response.error;
+        const payload = response.data;
+        if (!payload?.document) return null;
+        const doc = payload.document;
+        if (!Array.isArray(doc.catalogue) || typeof doc.descriptionsMd !== 'string' ||
+            !['P1','P2','P4','P5'].every(p => Array.isArray(doc.periods?.[p]))) {
+            throw new Error('Published catalogue has an invalid structure');
+        }
+        return payload;
+    }
+
+    async function mspPrimeCatalogue() {
+        MSP_CATALOGUE_ERROR = '';
+        try {
+            const snapshot = await mspLoadPublishedCatalogue();
+            MSP_CATALOGUE_LIVE = snapshot?.document || null;
+            MSP_CATALOGUE_VERSION = snapshot?.version || 0;
+            const publishedPrerequisites = MSP_CATALOGUE_LIVE?.namedPrerequisites;
+            PREREQUISITE_BUNDLES = publishedPrerequisites &&
+            typeof publishedPrerequisites === 'object' && !Array.isArray(publishedPrerequisites)
+                ? structuredClone(publishedPrerequisites)
+                : structuredClone(DEFAULT_PREREQUISITE_BUNDLES);
+        } catch(error) {
+            MSP_CATALOGUE_ERROR = error.message || String(error);
+            console.warn('Using static catalogue fallback:', error);
+            MSP_CATALOGUE_LIVE = null;
+            PREREQUISITE_BUNDLES = structuredClone(DEFAULT_PREREQUISITE_BUNDLES);
+        }
+    }
+
+    window.MSPCatalogBridge = {
+        get ready() { return MSP_CATALOGUE_LOADED; },
+        get version() { return MSP_CATALOGUE_VERSION; },
+        get live() { return !!MSP_CATALOGUE_LIVE; },
+        get error() { return MSP_CATALOGUE_ERROR; },
+        snapshot() {
+            if (!MSP_CATALOGUE_LOADED) throw new Error('Planner data not loaded yet');
+            return {
+                catalogue: structuredClone(COURSE_CATALOGUE),
+                periods: Object.fromEntries(PERIOD_ORDER.map(p => [p,structuredClone(PERIOD_DATA[p] || [])])),
+                periodMeta: Object.fromEntries(PERIOD_ORDER.map(p => {
+                    const lines = String(PERIOD_TEXT[p] || '').split(/\r?\n/);
+                    const line = lines.find((x,i) => i > 0 && parseRow(x)[0] !== 'Version' && parseRow(x)[0] !== 'Slot');
+                    const v = parseRow(line || '');
+                    return [p,{version:v[0] || '1.0',validFrom:v[2] || '2026-2027'}];
+                })),
+                descriptionsMd: COURSE_DESCRIPTIONS_MD,
+                bundles: structuredClone(BUNDLES),
+                antireqs: structuredClone(ANTIREQUISITES),
+                namedPrerequisites: structuredClone(PREREQUISITE_BUNDLES),
+                archive: []
+            };
+        },
+        async reloadPublished() {
+            await mspPrimeCatalogue();
+            if (!MSP_CATALOGUE_LIVE) throw new Error('No published catalogue is available');
+            await loadDataFiles();
+            await loadCrossPeriodData();
+            buildFullCatalogueIndex();
+            const csv = PERIOD_TEXT[currentPeriod];
+            if (csv) load(csv);
+            if (catBuilt) { buildPeriodChips(); buildSubjectChips(); buildFilterChips(); applyCatFilters(); }
+            window.dispatchEvent(new CustomEvent('msp-catalogue-refreshed', {detail:{version:MSP_CATALOGUE_VERSION}}));
+        }
+    };
+
     // Init
     const DATA_FRESHNESS = {};
 
@@ -13888,15 +14057,16 @@
         const checked = date && Number.isFinite(date.getTime()) ? date.toLocaleString(undefined, {
             day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
         }) : null;
-        const labels = { online: 'Online copy', cached: 'Cached copy', bundled: 'Bundled copy', uploaded: 'Imported schedule', loading: 'Checking schedule…', unavailable: 'Schedule unavailable', unknown: 'Source unknown' };
+        const labels = { database: 'Supabase catalogue', online: 'Online copy', cached: 'Cached copy', bundled: 'Bundled copy', uploaded: 'Imported schedule', loading: 'Checking schedule…', unavailable: 'Schedule unavailable', unknown: 'Source unknown' };
         status.dataset.source = info.source;
         label.textContent = `${currentPeriod} · ${labels[info.source] || labels.unknown}`;
-        detail.textContent = info.source === 'online' ? `Checked ${checked || 'this session'}.` :
-            info.source === 'cached' ? `${checked ? 'Last downloaded ' + checked + '.' : 'Download date unknown.'} Couldn’t check online; reload to try again.` :
-                info.source === 'bundled' ? 'Included with this app. Update date unknown; couldn’t check online.' :
-                    info.source === 'uploaded' ? 'Loaded from your CSV file; not checked online.' :
-                        info.source === 'loading' ? 'Checking the selected period’s data.' :
-                            info.source === 'unavailable' ? 'No usable schedule could be loaded. Reload or import a CSV.' : 'This schedule’s source could not be identified.';
+        detail.textContent = info.source === 'database' ? `Published revision ${MSP_CATALOGUE_VERSION} · retrieved ${checked || 'this session'}.` :
+            info.source === 'online' ? `Checked ${checked || 'this session'}.${MSP_CATALOGUE_ERROR ? ' WARNING: Supabase catalogue could not be checked; this is the static fallback, which may be outdated.' : ''}` :
+                info.source === 'cached' ? `${checked ? 'Last downloaded ' + checked + '.' : 'Download date unknown.'} Couldn’t check online; reload to try again.` :
+                    info.source === 'bundled' ? 'Included with this app. Update date unknown; couldn’t check online.' :
+                        info.source === 'uploaded' ? 'Loaded from your CSV file; not checked online.' :
+                            info.source === 'loading' ? 'Checking the selected period’s data.' :
+                                info.source === 'unavailable' ? 'No usable schedule could be loaded. Reload or import a CSV.' : 'This schedule’s source could not be identified.';
     }
 
 
@@ -13912,8 +14082,23 @@
         }
     }
 
-
     async function fetchTextWithFallback(paths, cacheKey) {
+        // Published edits are authoritative. Static assets are fallback only.
+        if (MSP_CATALOGUE_LIVE) {
+            let text = null;
+            if (cacheKey === 'course_catalogue') text = JSON.stringify(MSP_CATALOGUE_LIVE.catalogue);
+            else if (cacheKey === 'course_descriptions') text = MSP_CATALOGUE_LIVE.descriptionsMd;
+            else if (cacheKey === 'bundles' && Array.isArray(MSP_CATALOGUE_LIVE.bundles)) text = JSON.stringify(MSP_CATALOGUE_LIVE.bundles);
+            else if (cacheKey === 'antireqs' && MSP_CATALOGUE_LIVE.antireqs) text = JSON.stringify(MSP_CATALOGUE_LIVE.antireqs);
+            else if (/^period_P[1245]$/.test(cacheKey)) {
+                const p = cacheKey.split('_')[1];
+                text = mspOfferingsCsv(p, MSP_CATALOGUE_LIVE);
+            }
+            if (text !== null) {
+                DATA_FRESHNESS[cacheKey] = {source:'database',checkedAt:new Date().toISOString()};
+                return text;
+            }
+        }
         const sources = Array.isArray(paths) ? paths : [paths];
         const onlineSource = sources.find(src => src.startsWith('http'));
         const localSource = sources.find(src => !src.startsWith('http'));
@@ -13990,7 +14175,6 @@
         }
     }
 
-
     async function cacheRemoteImages(selector, remoteUrl, localUrl, cacheKey) {
         const imgs = document.querySelectorAll(selector);
         if (!imgs.length) return;
@@ -14020,7 +14204,6 @@
         }
     }
 
-
     function blobToDataUrl(blob) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -14030,17 +14213,14 @@
         });
     }
 
-
     async function loadText(paths, cacheKey) {
         return fetchTextWithFallback(paths, cacheKey);
     }
-
 
     async function loadJson(paths, cacheKey) {
         const text = await fetchTextWithFallback(paths, cacheKey);
         return JSON.parse(text);
     }
-
 
     async function loadDataFiles() {
         const [
@@ -14095,6 +14275,7 @@
         void checkForUpdates();
 
         try {
+            await mspPrimeCatalogue();
             await loadDataFiles();
             await loadCrossPeriodData();
             buildFullCatalogueIndex();
@@ -14136,6 +14317,8 @@
             if (['dashboard', 'planner', 'catalogue', 'info', 'students', 'submissions', 'admin'].includes(initialHash)) {
                 switchView(initialHash);
             }
+            MSP_CATALOGUE_LOADED = true;
+            window.dispatchEvent(new Event('msp-catalogue-ready'));
             setTimeout(() => {
                 startTutorialIfNeeded();
             }, 400);
@@ -14172,7 +14355,241 @@
         if (['dashboard', 'planner', 'catalogue', 'info', 'students', 'submissions', 'admin'].includes(h) && h !== activeView) switchView(h);
     });
 </script>
+<script>
+    /* Visual-only dropdown wrapper. Original selects and planner logic are unchanged. */
+    (() => {
+        const initialized = new WeakSet();
+
+        function describe(option) {
+            const raw = option.textContent.trim();
+            const overlap = raw.startsWith('⚠ ');
+            const parts = raw.replace(/^⚠\s*/, '').split(/\s+(?=[✅❌●·]\s)/);
+            const main = parts.shift() || '';
+            const flags = main.match(/\s{2,}([◊▲](?:\s+[◊▲])?)$/);
+            const name = flags ? main.slice(0, flags.index) : main;
+
+            const tags = parts.filter(Boolean).map(part => {
+                const kind = part[0] === '❌' ? 'bad' : part[0] === '✅' ? 'ok' : '';
+                const text = part.replace(/^[✅❌●·]\s*/, '').trim();
+                return { text, kind: /already passed/i.test(text) ? 'warn' : kind };
+            });
+
+            if (flags) tags.unshift({ text:flags[1], kind:'' });
+            if (overlap) tags.unshift({ text:'Slot overlap', kind:'warn' });
+
+            return { name, tags };
+        }
+
+        function enhance(select) {
+            if (initialized.has(select)) return;
+
+            const wrap = select.closest('.sw');
+            if (!wrap) return;
+            initialized.add(select);
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'choice-button';
+            button.setAttribute('aria-haspopup', 'menu');
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-label',
+                select.closest('.field')?.querySelector('.flbl')?.textContent || 'Select module');
+
+            const name = document.createElement('span');
+            name.className = 'choice-name';
+
+            const summary = document.createElement('span');
+            summary.className = 'choice-summary';
+
+            const arrow = document.createElement('span');
+            arrow.className = 'choice-chevron';
+            arrow.textContent = '▾';
+
+            button.append(name, summary, arrow);
+
+            const menu = document.createElement('div');
+            menu.className = 'choice-menu';
+            menu.hidden = true;
+            menu.setAttribute('role', 'menu');
+
+            wrap.append(button, menu);
+            wrap.classList.add('choice-enhanced');
+
+            select.tabIndex = -1;
+            select.setAttribute('aria-hidden', 'true');
+
+            function close() {
+                menu.hidden = true;
+                button.setAttribute('aria-expanded', 'false');
+                wrap.closest('.card')?.classList.remove('choice-open');
+            }
+
+            function render() {
+                if (!select.isConnected) return;
+
+                button.disabled = select.disabled;
+
+                const selected = select.selectedOptions[0];
+                const info = selected && selected.value ? describe(selected) : null;
+
+                name.textContent = info?.name || '— Select a module —';
+                summary.textContent = info?.tags.map(t => t.text).join(' · ') || '';
+
+                menu.replaceChildren();
+
+                const head = document.createElement('div');
+                head.className = 'choice-head';
+                head.innerHTML = '<span>Course / practical</span><span>Checks / availability</span>';
+                menu.append(head);
+
+                function addOption(option) {
+                    if (option.hidden || (option.disabled && !option.value)) return;
+
+                    const info = describe(option);
+                    const row = document.createElement('button');
+
+                    row.type = 'button';
+                    row.className = 'choice-row';
+                    row.disabled = option.disabled;
+                    row.setAttribute('role', 'menuitemradio');
+                    row.setAttribute('aria-checked', String(select.value === option.value));
+
+                    const title = document.createElement('span');
+                    title.className = 'choice-title';
+                    title.textContent = info.name;
+
+                    const status = document.createElement('span');
+                    status.className = 'choice-status';
+
+                    info.tags.forEach(tag => {
+                        const badge = document.createElement('span');
+                        badge.className = `choice-tag ${tag.kind}`;
+                        badge.textContent = tag.text;
+                        status.append(badge);
+                    });
+
+                    row.append(title, status);
+
+                    row.addEventListener('click', () => {
+                        select.value = option.value;
+                        close();
+                        select.dispatchEvent(new Event('change', { bubbles:true }));
+                        render();
+                        button.focus();
+                    });
+
+                    menu.append(row);
+                }
+
+                [...select.children].forEach(child => {
+                    if (child.tagName === 'OPTGROUP') {
+                        const group = document.createElement('div');
+                        group.className = 'choice-group';
+                        group.textContent = child.label;
+                        menu.append(group);
+
+                        [...child.children].forEach(addOption);
+                    } else if (child.tagName === 'OPTION') {
+                        addOption(child);
+                    }
+                });
+            }
+
+            new MutationObserver(render).observe(select, {
+                childList:true,
+                subtree:true,
+                attributes:true,
+                attributeFilter:['disabled']
+            });
+
+            select.addEventListener('change', render);
+
+            button.addEventListener('click', () => {
+                if (button.disabled) return;
+
+                const opening = menu.hidden;
+
+                document.querySelectorAll('.choice-menu:not([hidden])').forEach(other => {
+                    other.hidden = true;
+                    other.previousElementSibling?.setAttribute('aria-expanded', 'false');
+                    other.closest('.card')?.classList.remove('choice-open');
+                });
+
+                menu.hidden = !opening;
+                button.setAttribute('aria-expanded', String(opening));
+                wrap.closest('.card')?.classList.toggle('choice-open', opening);
+
+                if (opening) {
+                    menu.querySelector(
+                        '[aria-checked="true"]:not(:disabled), .choice-row:not(:disabled)'
+                    )?.focus();
+                }
+            });
+
+            menu.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    close();
+                    button.focus();
+                    return;
+                }
+
+                if (e.key === 'Tab') {
+                    close();
+                    return;
+                }
+
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+
+                const rows = [...menu.querySelectorAll('.choice-row:not(:disabled)')];
+                if (!rows.length) return;
+
+                const i = rows.indexOf(document.activeElement);
+                const next = e.key === 'Home' ? 0 :
+                    e.key === 'End' ? rows.length - 1 :
+                        (i + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+
+                e.preventDefault();
+                rows[next].focus();
+            });
+
+            render();
+        }
+
+        function boot() {
+            ['#coursecard .card-b', '#labcard .card-b'].forEach(selector => {
+                const root = document.querySelector(selector);
+                if (!root) return;
+
+                const scan = () => root.querySelectorAll(
+                    'select[data-course-index], select[data-skill-index]'
+                ).forEach(enhance);
+
+                scan();
+                new MutationObserver(scan).observe(root, { childList:true });
+            });
+
+            document.addEventListener('pointerdown', event => {
+                document.querySelectorAll('.choice-menu:not([hidden])').forEach(menu => {
+                    if (!menu.parentElement.contains(event.target)) {
+                        menu.hidden = true;
+                        menu.previousElementSibling?.setAttribute('aria-expanded', 'false');
+                        menu.closest('.card')?.classList.remove('choice-open');
+                    }
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', boot);
+        } else {
+            boot();
+        }
+    })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="advisor/config.js"></script>
 <script src="advisor/integrated.js"></script>
+<script src="advisor/catalogue-editor.js"></script>
+<script src="advisor/visual-catalogue-editor.js"></script>
 </html>

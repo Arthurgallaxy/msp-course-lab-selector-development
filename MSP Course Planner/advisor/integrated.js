@@ -15,6 +15,30 @@
   let adminEnabled = false;
   let adminData = null;
   let adminBusy = false;
+  let adminRefreshSerial = 0;
+  let adminRefreshPromise = null;
+  let adminError = '';
+  let accountError = '';
+  let adminRoleKnown = false;
+  let advisorRoleKnown = false;
+  let requestKnown = false;
+  // Read deadlines keep a stalled role/account query from disabling the UI indefinitely.
+  async function readResult(query, label) {
+    let timer;
+    try {
+      const result = await Promise.race([Promise.resolve(query), new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error(`${label} timed out. Please retry.`)), 15000);
+      })]);
+      return checked(result);
+    } catch (err) {
+      throw Error(`${label}: ${err?.message || err}`);
+    } finally { clearTimeout(timer); }
+  }
+  function resetAdminState() {
+    ++adminRefreshSerial;
+    adminRefreshPromise=null;adminBusy=false;adminEnabled=false;adminRoleKnown=false;
+    advisorRoleKnown=false;requestKnown=false;adminData=null;adminError='';accountError='';
+  }
   let adminTab = 'reports';
   let adminStatusFilter = 'all';
   let adminQuery = '';
@@ -78,14 +102,15 @@
   };
   const report = err => notice(err?.message || String(err), true);
   const elVal = id => $(id)?.value?.trim() || '';
-  const isAdvisor = () => !!state?.advisor?.active;
+  const isAdvisor = () => advisorRoleKnown && !!state?.advisor?.active;
   const isAdmin = () => adminEnabled;
+  const isStudent = () => !!user && !!state && adminRoleKnown && advisorRoleKnown && !isAdvisor() && !adminEnabled;
   // Student-domain UM addresses can never request advisor access from the UI.
   // Keep test addresses usable until institutionally verified staff login exists.
   // Set restrictAdvisorRequestsToStaffEmail: true in config.js to apply the
   // production-facing UI rule (backend authorization must also be enforced).
   function eligibleAdvisorRequest() {
-    if (!user || isAdvisor()) return false;
+    if (!user || !advisorRoleKnown || !requestKnown || isAdvisor()) return false;
     const domain = (user.email || '').trim().toLowerCase().split('@')[1] || '';
     if (domain === 'student.maastrichtuniversity.nl') return false;
     if (cfg.restrictAdvisorRequestsToStaffEmail === true) {
@@ -233,7 +258,7 @@
       ${state.reviews?.find(r=>r.submission_id===row.id)?.comment ? `<div class="msp-snapshot-note"><b>Advisor feedback</b><p>${escapeHTML(state.reviews.find(r=>r.submission_id===row.id).comment)}</p></div>` : ''}`;
   }
   async function openSnapshot(id, compare=false) {
-    if (!user || !state || isAdvisor() || bridge?.isReviewing()) throw Error('Sign in as a student to view your submissions.');
+    if (!isStudent() || bridge?.isReviewing()) throw Error('Sign in as a student to view your submissions.');
     const metadata = ownSubmission(id);
     if (!metadata) throw Error('This submission is no longer available. Refresh the page.');
     const uid=user.id, n=++snapshotRequestSerial;
@@ -290,7 +315,7 @@
   function drawStudentFeedback() {
     const node = ensureStudentFeedback();
     if (!node) return;
-    const visible = !!user && !!state && !isAdvisor() && !bridge?.isReviewing() && !!state.own?.length;
+    const visible = isStudent() && !bridge?.isReviewing() && !!state.own?.length;
     node.hidden = !visible;
     if (!visible) return;
     const period = bridge?.period() || 'P1';
@@ -343,6 +368,7 @@
     }
     const requested = state?.request?.status;
     node.innerHTML = `<h3>Signed in</h3><p><b>${escapeHTML(user.email)}</b></p>
+      ${accountError?`<p class="msp-warning" role="alert">${escapeHTML(accountError)} <button type="button" class="btn btn-gh" data-msp-action="refreshAccount">Retry account refresh</button></p>`:''}
       <label for="mspName">Your display name</label>
       <div class="msp-row"><input id="mspName" maxlength="120" value="${escapeHTML(state?.profile?.display_name || '')}" placeholder="Display name">
         <button class="btn btn-navy" data-msp-action="saveName">Save name</button></div>
@@ -367,8 +393,8 @@
       node.innerHTML = '<p>Sign in to send your plans to your study advisor.</p><button class="btn btn-navy" data-msp-action="account">Sign in</button>';
       return;
     }
-    if (isAdvisor()) {
-      node.innerHTML = '<p>Advisor account. Open <b>My students</b> in the sidebar to review submissions.</p>';
+    if (!isStudent()) {
+      node.innerHTML = '<p>Student plan submissions are not available to administrators or advisors.</p>';
       return;
     }
     const advisers = state?.advisors || [];
@@ -398,7 +424,7 @@
   function drawQuickSend() {
     const node = $('mspQuickSend');
     if (!node) return;
-    const available = !!cfg.enabled && !!db && !!user && !!state && !isAdvisor() && !bridge?.isReviewing();
+    const available = !!cfg.enabled && !!db && isStudent() && !bridge?.isReviewing();
     node.hidden = !available;
     if (!available) return;
     const assigned = state?.assignment?.advisor_id;
@@ -429,7 +455,7 @@
       node.innerHTML = '<p class="msp-caption">Sign in to see the plans you have sent to your advisor.</p><button class="btn btn-navy" type="button" data-msp-action="account">Sign in</button>';
       return;
     }
-    if (isAdvisor()) { node.innerHTML = '<p class="msp-caption">Advisor accounts can review plans under My students.</p>'; return; }
+    if (!isStudent()) { node.innerHTML = '<p class="msp-caption">Student submissions are not available to administrator or advisor accounts.</p>'; return; }
     const all = state.own || [];
     const newest = submissionVersions(all);
     const lastUpdated = submissionLastUpdated ? `Updated ${submissionLastUpdated.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}` : 'Synced with your account';
@@ -451,7 +477,7 @@
   }
   function filterSubmissions() {
     const node = $('mspSubmissionResults');
-    if (!node || !state || isAdvisor()) return;
+    if (!node || !isStudent()) return;
     const all = [...(state.own || [])].sort((a,b)=> new Date(b.submitted_at) - new Date(a.submitted_at) || String(b.id).localeCompare(String(a.id)));
     const versions = submissionVersions(all);
     const reviews = new Map((state.reviews || []).map(r => [r.submission_id,r]));
@@ -476,7 +502,7 @@
       }).join('') || '<p class="msp-caption msp-submissions-empty">No submissions match your filters.</p>');
   }
   async function deleteSubmission(id) {
-    if (!user || !state || isAdvisor()) throw Error('Sign in as a student to manage your submissions.');
+    if (!isStudent()) throw Error('Student access required to manage submissions.');
     const row=ownSubmission(id);
     const version=submissionVersions(state.own).get(id);
     if (!row || !version) throw Error('This submission is no longer available. Refresh and try again.');
@@ -652,14 +678,15 @@
     const count = (s) => reports.filter(r=>r.status===s).length;
     root.innerHTML = `<div class="msp-admin-top">
       <p class="msp-caption">Manage planner feedback and verified study advisor access. Changes are saved to Supabase.</p>
-      <button class="btn btn-gh msp-refresh-btn" type="button" data-msp-action="refreshAdmin" ${adminBusy?'disabled':''}>${adminBusy?'Refreshing…':'↻ Refresh'}</button></div>
+      <div class="msp-admin-shortcuts"><button class="btn btn-navy" type="button" data-open-visual-catalogue aria-label="Open catalogue editor in Course Catalogue">Open catalogue editor</button>
+      <button class="btn btn-gh msp-refresh-btn" type="button" data-msp-action="refreshAdmin" ${adminBusy?'disabled':''}>${adminBusy?'Refreshing…':'↻ Refresh'}</button></div></div>
       <div class="msp-student-stats"><div><b>${count('new')}</b><span>New reports</span></div>
       <div><b>${requests.filter(r=>r.status==='pending').length}</b><span>Advisor requests</span></div>
       <div><b>${advisors.filter(a=>a.active).length}</b><span>Active advisors</span></div></div>
       <div class="msp-admin-tabs" role="group" aria-label="Administration sections">
         ${[['reports','Reports'],['requests','Advisor requests'],['advisors','All advisors']].map(([tab,label])=>
           `<button type="button" class="btn ${adminTab===tab?'btn-navy':'btn-gh'}" data-msp-action="adminTab" data-tab="${tab}" aria-pressed="${adminTab===tab}">${label}</button>`).join('')}
-      </div><div id="mspAdminPanel">${!data?'<p class="msp-caption">Loading administration data…</p>':''}</div>`;
+      </div>${adminError?`<p class="msp-warning" role="alert">${escapeHTML(adminError)}${data?' Showing last loaded data.':''} Use Refresh to try again.</p>`:''}<div id="mspAdminPanel">${!data?(adminBusy?'<p class="msp-caption">Loading administration data…</p>':adminError?'<p class="msp-caption">Administration data could not be loaded.</p>':'<p class="msp-caption">Select Refresh to load administration data.</p>'):''}</div>`;
     renderAdminPanel();
   }
   function renderAdminPanel() {
@@ -699,14 +726,35 @@
       <div class="msp-admin-actions"><button type="button" class="btn btn-gh" data-msp-action="adminToggleAdvisor" data-user="${escapeHTML(a.user_id)}" data-active="${a.active?'false':'true'}">${a.active?'Deactivate advisor':'Reactivate advisor'}</button></div></article>`).join('')||'<p class="msp-caption">No advisors have been approved yet.</p>'}</div>`;
     }
   }
-  async function refreshAdmin() {
-    if (!adminEnabled || !db || adminBusy) return;
-    adminBusy=true;renderAdmin();
-    try {
-      const result=checked(await db.rpc('msp_admin_dashboard'));
-      if (!adminEnabled || !user) return;
-      adminData=result;renderAdmin();
-    } catch(err) { report(err); } finally { adminBusy=false;renderAdmin(); }
+  function refreshAdmin(force=false) {
+    if (!adminEnabled || !db || !user) return Promise.resolve(false);
+    if (adminRefreshPromise && !force) return adminRefreshPromise;
+    const uid=user.id, n=++adminRefreshSerial;
+    const current=()=>n===adminRefreshSerial && uid===user?.id && adminEnabled;
+    adminBusy=true;adminError='';
+    const task=(async()=>{
+      try {
+        renderAdmin();
+        const result=await readResult(db.rpc('msp_admin_dashboard'),'Administration dashboard');
+        if (!current()) return false;
+        if (!result || typeof result!=='object' || Array.isArray(result) ||
+            ['reports','requests','advisors'].some(k=>result[k]!=null && !Array.isArray(result[k]))) {
+          throw Error('Unexpected dashboard response from Supabase.');
+        }
+        adminData=result;
+        return true;
+      } catch(err) {
+        if(current()) {adminError=err?.message||String(err);report(err);}
+        return false;
+      } finally {
+        if(n===adminRefreshSerial) {
+          adminBusy=false;adminRefreshPromise=null;
+          if(current()) renderAdmin();
+        }
+      }
+    })();
+    adminRefreshPromise=task;
+    return task;
   }
   async function adminAction(action,target) {
     if (!adminEnabled) throw Error('Administrator access required.');
@@ -721,7 +769,9 @@
       if (!confirm(ask)) return;
       checked(await db.rpc('msp_admin_review_request',{p_user_id:uid,p_decision:decision}));
       notice(`Advisor request ${decision==='approved'?'approved':'denied'}.`);
-      await refreshAdmin();return;
+      // An administrator may also be the account whose advisor status changed.
+      // Reload their own roles independently from the administration list.
+      await Promise.all([refreshAdmin(true), ...(uid===user?.id?[loadState()]:[])]);return;
     }
     if (action==='adminToggleAdvisor') {
       const advisor=adminData?.advisors?.find(a=>a.user_id===target.dataset.user);
@@ -730,56 +780,77 @@
       if (!confirm(`${makeActive?'Reactivate':'Deactivate'} ${advisor.display_name}? ${!makeActive?'They will lose access to students until reactivated.':''}`)) return;
       checked(await db.rpc('msp_admin_set_advisor_active',{p_user_id:advisor.user_id,p_active:makeActive}));
       notice(`Advisor ${makeActive?'reactivated':'deactivated'}.`);
-      await refreshAdmin();return;
+      await Promise.all([refreshAdmin(true), ...(advisor.user_id===user?.id?[loadState()]:[])]);return;
     }
     throw Error('Unknown administration action.');
   }
 
   async function loadState() {
     const n=++refreshSerial;
-    ++studentRefreshSerial;
-    ++advisorRefreshSerial;
-    advisorRefreshing = false;
-    if (!db || !user) { state=null;adminEnabled=false;adminData=null;render();return; }
+    ++studentRefreshSerial;++advisorRefreshSerial;
+    advisorRefreshing=false;submissionRefreshing=false;
+    if (!db || !user) {state=null;resetAdminState();render();return false;}
     const uid=user.id;
-    try {
-      const [adminResult,list]=await Promise.all([
-        db.rpc('msp_is_admin'),
-        Promise.all([
-        db.from('profiles').select('id,display_name').eq('id',uid).maybeSingle(),
-        db.from('advisors').select('user_id,display_name,active').eq('active',true).order('display_name'),
-        db.from('advisor_assignments').select('student_id,advisor_id').eq('student_id',uid).maybeSingle(),
-        db.from('advisor_requests').select('user_id,status,display_name').eq('user_id',uid).maybeSingle(),
-        db.from('plan_submissions').select('id,period,plan_key,submitted_at,version_number').eq('student_id',uid).order('submitted_at',{ascending:false}),
-        db.from('advisors').select('user_id,display_name,active').eq('user_id',uid).maybeSingle()
-        ])
+    const current=()=>n===refreshSerial && uid===user?.id;
+    const errors=[];
+    const read=async(label,query,fallback)=>{
+      try { return {ok:true,value:await readResult(query,label)}; }
+      catch(err) {errors.push(err.message);return {ok:false,value:fallback};}
+    };
+    // Role resolution must not depend on student submissions, advisor requests,
+    // or the rest of the account data. Never grant a role after a failed check.
+    const [adminResult, advisorResult, profileResult, requestResult]=await Promise.all([
+      read('Administrator role',db.rpc('msp_is_admin'),false),
+      read('Advisor role',db.from('advisors').select('user_id,display_name,active').eq('user_id',uid).maybeSingle(),null),
+      read('Profile',db.from('profiles').select('id,display_name').eq('id',uid).maybeSingle(),state?.profile||null),
+      read('Advisor request',db.from('advisor_requests').select('user_id,status,display_name').eq('user_id',uid).maybeSingle(),state?.request||null)
+    ]);
+    if (!current()) return false;
+    adminRoleKnown=adminResult.ok;adminEnabled=adminResult.ok && adminResult.value===true;
+    advisorRoleKnown=advisorResult.ok;requestKnown=requestResult.ok;
+    if (!adminEnabled) {++adminRefreshSerial;adminBusy=false;adminRefreshPromise=null;adminData=null;adminError='';}
+    const advisor=advisorResult.value;
+    // Administrators who are not advisors do not need any student queries.
+    const student=adminRoleKnown && advisorRoleKnown && !adminEnabled && !advisor?.active;
+    const previous=state;
+    state={profile:profileResult.value,request:requestResult.value,advisor,
+      advisors:student?(previous?.advisors||[]):[],assignment:student?(previous?.assignment||null):null,
+      own:student?(previous?.own||[]):[],assigned:advisor?.active?(previous?.assigned||[]):[],
+      reviews:student||advisor?.active?(previous?.reviews||[]):[],profiles:advisor?.active?(previous?.profiles||[]):[]};
+    accountError=errors.join(' · ');
+    render();
+    if(adminEnabled && $('view-admin')?.classList.contains('active') && !adminData) void refreshAdmin();
+    if(student || advisor?.active) {
+      const queries=student?[
+        read('Approved advisors',db.from('advisors').select('user_id,display_name,active').eq('active',true).order('display_name'),state.advisors),
+        read('Advisor assignment',db.from('advisor_assignments').select('student_id,advisor_id').eq('student_id',uid).maybeSingle(),state.assignment),
+        read('My submissions',db.from('plan_submissions').select('id,period,plan_key,submitted_at,version_number').eq('student_id',uid).order('submitted_at',{ascending:false}),state.own)
+      ]:[read('Assigned students',db.from('plan_submissions').select('id,student_id,advisor_id,period,plan_key,plan_data,student_message,submitted_at').eq('advisor_id',uid).order('submitted_at',{ascending:false}),state.assigned)];
+      const results=await Promise.all(queries);
+      if(!current())return false;
+      if(student) {state.advisors=results[0].value||[];state.assignment=results[1].value;state.own=results[2].value||[];}
+      else state.assigned=results[0].value||[];
+      const ids=[...new Set([...state.own,...state.assigned].map(x=>x.id))];
+      const studentIds=[...new Set(state.assigned.map(x=>x.student_id))];
+      const [reviews,profiles]=await Promise.all([
+        ids.length?read('Plan reviews',db.from('plan_reviews').select('submission_id,advisor_id,decision,comment,reviewed_at').in('submission_id',ids),state.reviews):Promise.resolve({value:[]}),
+        studentIds.length?read('Student profiles',db.from('profiles').select('id,display_name').in('id',studentIds),state.profiles):Promise.resolve({value:[]})
       ]);
-      list.forEach(checked);
-      if (adminResult.error) console.warn('Admin role check unavailable:',adminResult.error.message);
-      const [profile,advisors,assignment,request,own,advisor]=list.map(x=>x.data);
-      const assigned=advisor?.active ? checked(await db.from('plan_submissions').select('id,student_id,advisor_id,period,plan_key,plan_data,student_message,submitted_at').eq('advisor_id',uid).order('submitted_at',{ascending:false})) : [];
-      const ids=[...new Set([...(own||[]),...assigned].map(x=>x.id))];
-      const reviews=ids.length ? checked(await db.from('plan_reviews').select('submission_id,advisor_id,decision,comment,reviewed_at').in('submission_id',ids)) : [];
-      const studentIds=[...new Set(assigned.map(x=>x.student_id))];
-      const profiles=studentIds.length ? checked(await db.from('profiles').select('id,display_name').in('id',studentIds)) : [];
-      if (n!==refreshSerial || uid!==user?.id) return;
-      adminEnabled = adminResult.error ? false : adminResult.data === true;
-      if (!adminEnabled) adminData=null;
-      state={profile,advisors:advisors||[],assignment,request,own:own||[],advisor,assigned,reviews,profiles};
-      if (advisor?.active) advisorLastUpdated = new Date();
-      else submissionLastUpdated = new Date();
-      render();
-      if (selectedSnapshot) {
-        if (ownSubmission(selectedSnapshot.row.id)) drawSnapshot();
-        else closeSnapshot();
-      }
-      ensureRealtime();
-    } catch(e) { if (n===refreshSerial) { report(e); render(); } }
+      if(!current())return false;
+      state.reviews=reviews.value||[];state.profiles=profiles.value||[];
+      if(advisor?.active) advisorLastUpdated=new Date();else submissionLastUpdated=new Date();
+    }
+    accountError=errors.join(' · ');
+    render();
+    if(selectedSnapshot) {if(isStudent() && ownSubmission(selectedSnapshot.row.id))drawSnapshot();else closeSnapshot();}
+    ensureRealtime();
+    if(errors.length) {console.warn('Account refresh incomplete:',accountError);notice(accountError,true);}
+    return !errors.length;
   }
   // Cache-first period changes: repaint synchronously; fetch only this period's
   // metadata and reviews in the background (no plan_data downloads).
   async function refreshStudentPeriod(period, manual=false) {
-    if (!db || !user || !state || isAdvisor() || (period !== null && !PERIODS.includes(period))) return;
+    if (!db || !isStudent() || (period !== null && !PERIODS.includes(period))) return;
     const uid = user.id;
     const n = ++studentRefreshSerial;
     if (manual) { submissionRefreshing=true; drawSubmissionHistory(); }
@@ -790,7 +861,7 @@
       const ids = rows.map(row => row.id);
       const reviews = ids.length ? checked(await db.from('plan_reviews')
         .select('submission_id,advisor_id,decision,comment,reviewed_at').in('submission_id',ids)) : [];
-      if (n !== studentRefreshSerial || uid !== user?.id || !state || isAdvisor()) return;
+      if (n !== studentRefreshSerial || uid !== user?.id || !isStudent()) return;
       const oldIds = new Set((state.own || []).filter(row => period === null || row.period === period).map(row => row.id));
       state.own = [...(state.own || []).filter(row => period !== null && row.period !== period),...rows];
       state.reviews = [...(state.reviews || []).filter(row => !oldIds.has(row.submission_id)),...reviews];
@@ -880,11 +951,12 @@
       realtimeTimer = null;
       if (!user || !state) return;
       if (isAdvisor()) void refreshAdvisorData();
-      else void refreshStudentPeriod(null);
+      else if(isStudent()) void refreshStudentPeriod(null);
     }, 150);
   }
   function ensureRealtime() {
     if (!db?.channel || !user || !state) return;
+    if (!isAdvisor()&&!isStudent()) { stopRealtime();return; }
     if (realtimeChannel && realtimeUserId === user.id && realtimeRole === isAdvisor()) return;
     stopRealtime();
     realtimeUserId = user.id;
@@ -904,14 +976,15 @@
     feedbackRefreshError = false;
     drawStudentFeedback();
     if (reviewing) updateReviewBanner();
-    if (user && state && !isAdvisor()) void refreshStudentPeriod(bridge?.period());
+    if (isStudent()) void refreshStudentPeriod(bridge?.period());
   }
 
   function render() {
     const studentsLink=$('mspStudentsLink');
     if (studentsLink) studentsLink.hidden = !isAdvisor();
     const submissionsLink=$('mspSubmissionsLink');
-    if (submissionsLink) submissionsLink.hidden = !user || !state || isAdvisor();
+    if (submissionsLink) submissionsLink.hidden = !isStudent();
+    if (!isStudent() && $('view-submissions')?.classList.contains('active')) window.switchView('dashboard');
     const adminLink=$('mspAdminLink');
     if (adminLink) adminLink.hidden=!adminEnabled;
     if (!adminEnabled && $('view-admin')?.classList.contains('active')) window.switchView('dashboard');
@@ -933,10 +1006,10 @@
       if (action==='logout') {
         closeSnapshot(); stopRealtime(); ++studentRefreshSerial; ++advisorRefreshSerial; reviewDrafts.clear();
         if (bridge?.isReviewing()) {await bridge.exitReview();reviewing=null;}
-        checked(await db.auth.signOut());user=null;state=null;adminEnabled=false;adminData=null;closeAccount();render();notice('Signed out.');return;
+        checked(await db.auth.signOut());user=null;state=null;++refreshSerial;resetAdminState();closeAccount();render();notice('Signed out.');return;
       }
       if (!user) throw Error('Sign in first.');
-      if (action.startsWith('admin')) {
+      if (action==='refreshAdmin' || action.startsWith('admin')) {
         await adminAction(action,target);
       } else if (action==='viewSubmission' || action==='compareSubmission') {
         await openSnapshot(target.dataset.submission,action==='compareSubmission');
@@ -949,11 +1022,13 @@
       } else if (action==='deleteSubmission') {
         await deleteSubmission(target.dataset.submission);
       } else if (action==='refreshSubmissions') {
-        if (isAdvisor()) throw Error('Only students can refresh their submissions.');
+        if (!isStudent()) throw Error('Student access required.');
         await refreshStudentPeriod(null, true);
       } else if (action==='refreshStudents') {
         if (!isAdvisor()) throw Error('Only advisors can refresh the student list.');
         await refreshAdvisorData();
+      } else if (action==='refreshAccount') {
+        await loadState();
       } else if (action==='saveName') {
         const name=elVal('mspName');if (!name || name.length>120) throw Error('Enter a name (1–120 characters).');
         checked(await db.from('profiles').upsert({id:user.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:'id'}));
@@ -961,9 +1036,16 @@
       } else if(action==='requestAdvisor') {
         if (!eligibleAdvisorRequest()) throw Error('Advisor registration is not available for this account.');
         const name=elVal('mspAdvisorName');if (!name || name.length>120) throw Error('Enter a display name.');
-        checked(await db.from('advisor_requests').insert({user_id:user.id,display_name:name,status:'pending'}));
-        await loadState();notice('Advisor registration requested. An administrator must approve it.');
+        if (state?.request) throw Error('An advisor request already exists for this account.');
+        const uid=user.id;
+        checked(await db.from('advisor_requests').insert({user_id:uid,display_name:name,status:'pending'}));
+        if(uid!==user?.id)return;
+        if(state) state.request={user_id:uid,display_name:name,status:'pending'};
+        // Refresh the dashboard even when the account refresh is incomplete.
+        const [accountOK]=await Promise.all([loadState(), ...(adminEnabled?[refreshAdmin(true)]:[])]);
+        if(uid===user?.id && accountOK) notice('Advisor registration requested. An administrator must approve it.');
       } else if(action==='saveAdvisor') {
+        if (!isStudent()) throw Error('Student access required to select an advisor.');
         const id=elVal('mspAdvisorSelect');if (!id) throw Error('Select an approved study advisor first.');
         checked(await db.from('advisor_assignments').upsert({student_id:user.id,advisor_id:id,assigned_at:new Date().toISOString()},{onConflict:'student_id'}));
         await loadState();notice('Your study advisor was saved.');
@@ -972,7 +1054,7 @@
         node?.scrollIntoView({behavior:'smooth', block:'center'});
       } else if(action==='submit') {
         if (bridge?.isReviewing()) throw Error('Exit advisor review mode first.');
-        if (isAdvisor()) throw Error('Advisor accounts cannot send a student submission.');
+        if (!isStudent()) throw Error('Student access required to submit plans.');
         const scope=target.dataset.scope;
         if (!['period','all'].includes(scope)) throw Error('Invalid submission choice.');
         const plans=collected(scope);
@@ -1046,8 +1128,8 @@
       e.target.disabled=true;
       try {
         checked(await db.rpc('msp_admin_set_feedback_status',{p_report_id:id,p_status:status}));
-        const report=adminData.reports.find(r=>r.id===id);
-        if (report) report.status=status;
+        const row=adminData?.reports?.find(r=>r.id===id);
+        if (row) row.status=status;
         notice('Report status saved.');renderAdmin();
       } catch(err) {report(err);await refreshAdmin();} finally {if(e.target.isConnected)e.target.disabled=false;}
     }
@@ -1072,6 +1154,7 @@
       notice('');
       const response=checked(await db.auth.signInWithPassword({email,password}));
       if (!response?.user) throw Error('No authenticated user returned.');
+      if(user?.id!==response.user.id){state=null;++refreshSerial;resetAdminState();}
       user=response.user;
       if($('mspPassword')) $('mspPassword').value='';
       await loadState();closeAccount();notice('Signed in.');
@@ -1131,7 +1214,7 @@
         closeSnapshot(); stopRealtime(); ++studentRefreshSerial; ++advisorRefreshSerial; reviewDrafts.clear();
         user=next;
         if(bridge.isReviewing()) {void bridge.exitReview().then(()=>{reviewing=null;});}
-        state=null;setTimeout(loadState,0);
+        state=null;++refreshSerial;resetAdminState();render();setTimeout(loadState,0);
       });
     } catch(e){report(e);render();}
   }
@@ -1140,7 +1223,7 @@
   // Returning to a suspended tab also checks student feedback when live events
   // were unavailable or the network connection was interrupted.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && user && state && !isAdvisor())
+    if (document.visibilityState === 'visible' && isStudent())
       void refreshStudentPeriod(bridge?.period());
   });
   init();

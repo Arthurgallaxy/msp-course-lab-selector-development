@@ -1,0 +1,300 @@
+/* MSP administrative workspace. Load AFTER integrated.css, catalogue-editor.css
+   and visual-catalogue-editor.css. Presentation only: no permissions or data changes. */
+:is(#view-admin, #mspInlineCatalogueEditor, #visualCatalogueAdmin) {
+  --aw-surface: #fff;
+  --aw-canvas: var(--g0, #f8fafc);
+  --aw-border: var(--g2, #e2e8f0);
+  --aw-muted: var(--g5, #64748b);
+  --aw-ink: var(--g9, #0f172a);
+  --aw-navy: var(--navy, #011b3c);
+  --aw-radius: var(--r, 10px);
+  --aw-shadow: var(--sh, 0 1px 3px #011b3c0b);
+  --aw-space: 16px;
+  color: var(--aw-ink);
+  font-family: inherit;
+  min-width: 0;
+}
+/* Dashboard: no giant enclosing card around a second set of cards. */
+#view-admin #mspAdministrationDashboard {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  overflow: visible; margin: 0 0 24px;
+}
+#view-admin #mspAdministrationDashboard:hover { box-shadow: none; }
+#view-admin #mspAdministrationDashboard > .card-h {
+  padding: 0 0 16px; border: 0; align-items: center; flex-wrap: wrap;
+}
+#view-admin #mspAdministrationDashboard > .card-h .step {
+  width: 40px; height: 40px; border-radius: var(--aw-radius); font-size: 19px;
+}
+#view-admin #mspAdministrationDashboard > .card-h h2,
+#visualCatalogueAdmin .vc-top h2 {
+  font-family: 'DM Sans', 'Inter', sans-serif; font-size: 24px; font-weight: 700;
+  line-height: 1.25; letter-spacing: -.025em; color: var(--aw-navy); margin: 0;
+}
+#view-admin #mspAdministrationDashboard > .card-h .hint {
+  color: var(--aw-muted); font-size: 12px; font-weight: 500;
+}
+#view-admin #mspAdminBody {
+  padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
+}
+#view-admin .msp-admin-top {
+  background: var(--aw-surface); border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius); box-shadow: var(--aw-shadow); padding: 16px 20px;
+  align-items: center; gap: 16px;
+}
+#view-admin .msp-admin-top p { font-size: 13px; line-height: 1.6; flex: 1 1 240px; color: var(--g7); }
+#view-admin .msp-admin-shortcuts { gap: 8px; align-items: center; }
+#view-admin .msp-admin-shortcuts [data-open-visual-catalogue] { gap: 9px; }
+#view-admin .msp-admin-shortcuts [data-open-visual-catalogue]::after { content: '\2192'; font-size: 15px; line-height: 1; }
+/* Same card shape and numerical hierarchy as the planner's dashboard. */
+#view-admin #mspAdminBody .msp-student-stats { gap: 12px; }
+#view-admin #mspAdminBody .msp-student-stats > div {
+  background: #fff; border: 1px solid var(--aw-border); border-radius: var(--aw-radius);
+  box-shadow: var(--aw-shadow); padding: 17px 18px; text-align: left;
+  gap: 5px; position: relative; overflow: hidden;
+}
+#view-admin #mspAdminBody .msp-student-stats > div::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--sky);
+}
+#view-admin #mspAdminBody .msp-student-stats b { font-size: 28px; font-weight: 700; line-height: 1.2; }
+#view-admin #mspAdminBody .msp-student-stats span { font-size: 12px; font-weight: 500; color: var(--g7); }
+/* Native plan-tab visual language for both workspaces. */
+#view-admin .msp-admin-tabs, #visualCatalogueAdmin .vc-tabs {
+  display: flex; align-items: stretch; gap: 5px; flex-wrap: wrap;
+  background: #fff; padding: 5px; border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius); box-shadow: var(--aw-shadow); margin: 0;
+}
+#view-admin .msp-admin-tabs > button, #visualCatalogueAdmin .vc-tabs > button {
+  flex: 1 1 auto; min-width: 0; min-height: 39px; justify-content: center;
+  border: 1px solid transparent; background: transparent; color: var(--g5);
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 9px 12px;
+  border-radius: 7px; cursor: pointer; text-align: center; line-height: 1.35;
+  box-shadow: none; transition: background .15s, color .15s;
+}
+#view-admin .msp-admin-tabs > button:not([aria-pressed='true']):hover,
+#visualCatalogueAdmin .vc-tabs > button:not(.vc-selected):not(.active):not([aria-selected='true']):hover {
+  background: var(--g1); color: var(--g7);
+}
+#view-admin .msp-admin-tabs > button[aria-pressed='true'],
+#visualCatalogueAdmin .vc-tabs > button:is(.vc-selected, .active, [aria-selected='true'], [aria-pressed='true']) {
+  background: var(--aw-navy); color: #fff; border-color: var(--aw-navy);
+  box-shadow: var(--aw-shadow);
+}
+#view-admin #mspAdminPanel { display: grid; gap: 12px; min-width: 0; }
+#view-admin #mspAdminPanel > .msp-caption { font-size: 12px; color: var(--aw-muted); margin: 0; }
+#view-admin #mspAdminPanel .msp-admin-filters {
+  background: #fff; padding: 16px; margin: 0; border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius); box-shadow: var(--aw-shadow); align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 210px);
+}
+#view-admin #mspAdminPanel .msp-admin-filters:has(> label:only-child) { grid-template-columns: minmax(0, 260px); }
+#view-admin .msp-admin-list { gap: 12px; }
+#view-admin .msp-admin-item {
+  gap: 12px; padding: 18px 20px; border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius); box-shadow: var(--aw-shadow);
+  background: var(--aw-surface); overflow: hidden;
+}
+#view-admin .msp-admin-item .msp-history-header { align-items: flex-start; gap: 10px 16px; }
+#view-admin .msp-admin-item .msp-history-header > div:first-child { flex: 1 1 200px; gap: 3px; }
+#view-admin .msp-admin-item .msp-history-header b {
+  font-family: 'DM Sans', 'Inter', sans-serif; font-size: 16px; line-height: 1.4;
+  font-weight: 700; overflow-wrap: anywhere;
+}
+#view-admin .msp-admin-item .msp-caption { font-size: 12px; color: var(--g5); }
+#view-admin .msp-admin-item .msp-admin-message { font-size: 13px; line-height: 1.7; color: var(--g7); }
+#view-admin .msp-admin-item details { padding: 10px 12px; background: var(--g0); border: 1px solid var(--g2); border-radius: var(--rs); }
+#view-admin .msp-admin-item details[open] > summary { margin-bottom: 8px; }
+#view-admin .msp-admin-item summary { font-size: 12px; }
+#view-admin .msp-admin-actions { border-top: 1px solid var(--g1); padding-top: 12px; align-items: end; }
+#view-admin .msp-admin-actions select { min-width: min(185px, 100%); }
+#view-admin .msp-admin-item .msp-status { font-size: 11px; line-height: 1.4; padding: 4px 10px; }
+#view-admin .msp-admin-list > .msp-caption {
+  background: #fff; border: 1px dashed var(--aw-border); border-radius: var(--aw-radius);
+  padding: 28px 16px; text-align: center; font-size: 13px;
+}
+/* Catalogue route: make edit-mode strip a quiet navigation/context row, not a second panel. */
+#view-catalogue #mspInlineCatalogueEditor { margin: 0 0 28px; }
+#view-catalogue #mspInlineCatalogueEditor > .msp-edit-header {
+  margin: 0 0 14px; padding: 0 0 12px; background: transparent; border: 0;
+  border-bottom: 1px solid var(--aw-border); border-radius: 0; gap: 12px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+#view-catalogue #mspInlineCatalogueEditor .msp-edit-header strong {
+  color: var(--aw-navy); font-size: 12px; font-weight: 700;
+}
+#view-catalogue #mspInlineCatalogueEditor .msp-edit-header p { color: var(--aw-muted); font-size: 12px; line-height: 1.5; }
+#view-catalogue #mspInlineCatalogueEditor #visualCatalogueAdmin { margin-top: 0; }
+#visualCatalogueAdmin[hidden] { display: none !important; }
+#visualCatalogueAdmin .vc-shell {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;
+  background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+  min-width: 0;
+}
+#visualCatalogueAdmin .vc-top { gap: 16px; align-items: center; padding: 0 0 2px; }
+#visualCatalogueAdmin .vc-top > div:first-child { min-width: 0; flex: 1 1 220px; }
+#visualCatalogueAdmin .vc-top .vc-muted { margin-top: 4px; font-size: 12px; color: var(--aw-muted); }
+#visualCatalogueAdmin .vc-actions, #visualCatalogueAdmin .vc-toolbar { gap: 8px; align-items: center; justify-content: flex-start; flex-wrap: wrap; }
+#visualCatalogueAdmin #vcBody { min-width: 0; }
+#visualCatalogueAdmin #vcBody > .vc-row {
+  background: #fff; padding: 14px 16px; margin-bottom: 14px;
+  border: 1px solid var(--aw-border); border-radius: var(--aw-radius); box-shadow: var(--aw-shadow);
+  gap: 10px;
+}
+#visualCatalogueAdmin #vcBody > .vc-row strong { color: var(--aw-navy); font-size: 14px; font-weight: 700; }
+#visualCatalogueAdmin #vcBody > .vc-row > * { min-width: 0; overflow-wrap: anywhere; }
+#visualCatalogueAdmin #vcBody > .vc-toolbar {
+  padding: 12px 14px; border: 1px solid var(--aw-border); background: #fff;
+  border-radius: var(--aw-radius); margin: 12px 0 16px; box-shadow: var(--aw-shadow);
+}
+#visualCatalogueAdmin #vcSearch { flex: 1 1 220px; width: auto; min-width: 0; }
+#visualCatalogueAdmin h3 { font-family: 'DM Sans', 'Inter', sans-serif; font-size: 17px; color: var(--aw-navy); margin: 0 0 10px; line-height: 1.4; }
+#visualCatalogueAdmin .vc-row h3 { margin: 0; }
+#visualCatalogueAdmin .vc-muted { color: var(--aw-muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+#visualCatalogueAdmin .vc-grid:not(.cards-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr)); gap: 14px;
+  margin: 14px 0;
+}
+#visualCatalogueAdmin .vc-card:not(.ccard) {
+  min-width: 0; padding: 18px; border: 1px solid var(--aw-border); border-radius: var(--aw-radius);
+  background: #fff; box-shadow: var(--aw-shadow); overflow-wrap: anywhere;
+}
+#visualCatalogueAdmin .vc-card:not(.ccard) > .vc-row { gap: 8px; align-items: flex-start; }
+#visualCatalogueAdmin .vc-card:not(.ccard) > .vc-row strong { color: var(--aw-navy); font-size: 15px; line-height: 1.4; }
+#visualCatalogueAdmin .vc-card:not(.ccard) p { margin: 8px 0; }
+#visualCatalogueAdmin .vc-card:not(.ccard) .vc-toolbar { border-top: 1px solid var(--g1); padding-top: 12px; margin-top: 14px; }
+#visualCatalogueAdmin .vc-chip:not(.cc-slot):not(.tag):not(.daychip) {
+  background: var(--g1); color: var(--g7); border: 1px solid var(--g2); border-radius: 5px;
+  padding: 3px 8px; font-size: 11px; line-height: 1.4; font-weight: 600;
+}
+/* Preserve native catalogue card shapes AND subject/slot colours from planner HTML. */
+#visualCatalogueAdmin .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px,100%),1fr)); gap: 14px; margin: 0 0 20px; }
+#visualCatalogueAdmin .cards-grid > .ccard { min-width: 0; border-radius: var(--aw-radius); }
+#visualCatalogueAdmin .ccard.expanded { grid-column: 1/-1; }
+#visualCatalogueAdmin .ccard.expanded:hover { transform: none; }
+#visualCatalogueAdmin .ccard .ccard-row1 { flex-wrap: wrap; }
+#visualCatalogueAdmin .ccard .cc-title, #visualCatalogueAdmin .ccard .cc-coord { overflow-wrap: anywhere; }
+#visualCatalogueAdmin .ccard .ccard-detail { min-width: 0; }
+#visualCatalogueAdmin .ccard.expanded .ccard-detail { background: #ffffffc9; border-top: 1px solid var(--aw-border); }
+#visualCatalogueAdmin .ccard .detail-grid { gap: 18px; }
+#visualCatalogueAdmin .ccard .detail-section { min-width: 0; }
+#visualCatalogueAdmin .ccard .ccard-expand { gap: 8px; flex-wrap: wrap; }
+#visualCatalogueAdmin .ccard .ccard-expand button[data-action='edit-course'] { margin-left: auto; }
+#visualCatalogueAdmin .ccard [data-action='edit-course'] { font-size: 12px; }
+#visualCatalogueAdmin .ccard .ccard-detail form { min-width: 0; }
+#visualCatalogueAdmin .ccard .ccard-detail :is(.vc-form,.detail-grid) { align-items: start; }
+#visualCatalogueAdmin .ccard .ccard-detail .vc-toolbar { padding-top: 12px; border-top: 1px solid var(--aw-border); }
+/* Shared form controls. Don't restyle the underlying native card chips or star controls. */
+#view-admin #mspAdminBody :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+#visualCatalogueAdmin :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea) {
+  min-width: 0; max-width: 100%; padding: 10px 12px; min-height: 40px;
+  border: 1.5px solid var(--aw-border); border-radius: var(--rs,6px);
+  background: #fff; color: var(--aw-ink); font-family: inherit; font-size: 13px;
+  line-height: 1.45; transition: border-color .15s, box-shadow .15s;
+}
+#visualCatalogueAdmin textarea { width: 100%; min-height: 88px; resize: vertical; line-height: 1.65; }
+#visualCatalogueAdmin label:not(.fchip) { color: var(--g7); font-size: 12px; font-weight: 600; min-width: 0; }
+#visualCatalogueAdmin label :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea) { width: 100%; }
+#visualCatalogueAdmin :is(input,textarea)[readonly], #visualCatalogueAdmin :is(input,select,textarea):disabled {
+  background: var(--g1); color: var(--g5); border-color: var(--g2); cursor: default;
+}
+#visualCatalogueAdmin input:is([type=checkbox],[type=radio]) { width: 16px; height: 16px; min-height: 0; accent-color: var(--aw-navy); flex: 0 0 auto; }
+#visualCatalogueAdmin .vc-form { gap: 14px 16px; margin-top: 14px; }
+#visualCatalogueAdmin .vc-form > * { min-width: 0; }
+/* Generic editor buttons are made visually equivalent to native .btn controls. */
+#view-admin #mspAdminBody .btn,
+#view-catalogue #mspBackToCourseCatalogue,
+#visualCatalogueAdmin button:where(:not(.fchip,.star-btn,.detail-close,.ccard-expand)) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 8px 13px; font-family: inherit; font-size: 12px;
+  line-height: 1.4; font-weight: 600; border-radius: var(--rs,6px); cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s; max-width: 100%;
+}
+#visualCatalogueAdmin button:where(:not(.fchip,.star-btn,.detail-close,.ccard-expand,.vc-primary,.btn-navy,.btn-or)) {
+  color: var(--aw-navy); background: #fff; border: 1.5px solid var(--aw-border);
+}
+#visualCatalogueAdmin button:where(:not(.fchip,.star-btn,.detail-close,.ccard-expand,.vc-primary,.btn-navy,.btn-or)):hover:not(:disabled) {
+  background: var(--g0); border-color: var(--g4); color: var(--aw-navy);
+}
+#visualCatalogueAdmin button:is(.vc-primary,.btn-navy,[data-action='save'],[data-action='new'],[data-action='edit-course'],[data-action='open']):not(:disabled),
+#visualCatalogueAdmin form button[type=submit]:not(:disabled) {
+  background: var(--aw-navy); border: 1.5px solid var(--aw-navy); color: #fff;
+}
+#visualCatalogueAdmin button:is(.vc-primary,.btn-navy,[data-action='save'],[data-action='new'],[data-action='edit-course'],[data-action='open']):hover:not(:disabled),
+#visualCatalogueAdmin form button[type=submit]:hover:not(:disabled) { background: var(--navy2); border-color: var(--navy2); color: #fff; }
+/* Reserve orange for publication, not for navigation or routine edits. */
+#visualCatalogueAdmin button[data-action='publish']:not(:disabled) { background: var(--orange); border-color: var(--orange); color: var(--navy); font-weight: 700; }
+#visualCatalogueAdmin button[data-action='publish']:hover:not(:disabled) { background: #f08a40; border-color: #f08a40; color: var(--navy); }
+#visualCatalogueAdmin button:is([data-action='delete'],[data-action='delete-draft'],[data-action='remove-course'],[data-action='archive-course'],[data-action='discard'],[data-action='discard-changes'],.vc-danger),
+#view-admin button:is([data-msp-action='adminRejectAdvisor'],[data-msp-action='adminToggleAdvisor'][data-active='false']) {
+  color: var(--err); border: 1.5px solid var(--err-bd); background: #fff;
+}
+#visualCatalogueAdmin button:is([data-action='delete'],[data-action='delete-draft'],[data-action='remove-course'],[data-action='archive-course'],[data-action='discard'],[data-action='discard-changes'],.vc-danger):hover:not(:disabled),
+#view-admin button:is([data-msp-action='adminRejectAdvisor'],[data-msp-action='adminToggleAdvisor'][data-active='false']):hover:not(:disabled) { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+/* Repeat tab rule after general buttons: selected tab remains navy, others stay quiet. */
+#visualCatalogueAdmin .vc-tabs > button:not(.fchip) {
+  min-height: 39px; background: transparent; border: 1px solid transparent; color: var(--g5); border-radius: 7px;
+}
+#visualCatalogueAdmin .vc-tabs > button:not(.fchip):hover:not(:disabled) { background: var(--g1); color: var(--g7); border-color: transparent; }
+#visualCatalogueAdmin .vc-tabs > button:is(.vc-selected,.active,[aria-selected='true'],[aria-pressed='true']):not(.fchip),
+#visualCatalogueAdmin .vc-tabs > button:is(.vc-selected,.active,[aria-selected='true'],[aria-pressed='true']):not(.fchip):hover { background: var(--aw-navy); color: #fff; border-color: var(--aw-navy); }
+#visualCatalogueAdmin button:disabled, #view-admin #mspAdminBody button:disabled { opacity: .46; cursor: not-allowed; box-shadow: none; }
+#view-admin #mspAdminBody :is(button,input,select,textarea,a):focus-visible,
+#view-catalogue #mspInlineCatalogueEditor :is(button,input,select,textarea,summary):focus-visible,
+#visualCatalogueAdmin :is(button,input,select,textarea,summary):focus-visible {
+  outline: 2px solid var(--aw-navy); outline-offset: 3px;
+}
+#visualCatalogueAdmin :is(input,select,textarea):focus, #view-admin #mspAdminBody :is(input,select,textarea):focus { border-color: var(--aw-navy); box-shadow: 0 0 0 3px #011b3c12; }
+/* Secondary admin work: table, draft comparison, import/export and feedback. */
+#visualCatalogueAdmin .vc-table { width: 100%; border: 1px solid var(--aw-border); border-collapse: separate; border-spacing: 0; background: #fff; border-radius: var(--aw-radius); overflow: hidden; margin: 14px 0; }
+#visualCatalogueAdmin .vc-table :is(td,th) { font-size: 12px; padding: 12px; border-bottom: 1px solid var(--g2); vertical-align: middle; text-align: left; }
+#visualCatalogueAdmin .vc-table th { background: var(--g1); font-weight: 700; color: var(--aw-navy); }
+#visualCatalogueAdmin .vc-table tr:last-child td { border-bottom: 0; }
+#visualCatalogueAdmin .vc-table tbody tr:hover { background: var(--g0); }
+#visualCatalogueAdmin .vc-table label:has(input[type=checkbox]) { flex-direction: row; align-items: center; gap: 5px; font-size: 11px; }
+#visualCatalogueAdmin .vc-alert { border: 1px solid var(--warn-bd); border-radius: var(--aw-radius); border-left: 3px solid var(--orange); padding: 13px 15px; background: var(--warn-bg); color: var(--warn); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+#visualCatalogueAdmin .vc-diff-add:not(.ccard) { border-left: 3px solid var(--ok); background: var(--ok-bg); }
+#visualCatalogueAdmin .vc-diff-del:not(.ccard) { border-left: 3px solid var(--err); background: var(--err-bg); }
+#visualCatalogueAdmin #vcDiff { margin-top: 14px; }
+#visualCatalogueAdmin #vcDiff .vc-card { margin-bottom: 10px; }
+#visualCatalogueAdmin #vcDiff summary { font-size: 12px; font-weight: 600; color: var(--aw-navy); cursor: pointer; }
+#visualCatalogueAdmin #vcDiff pre { max-width: 100%; max-height: 360px; overflow: auto; padding: 12px; margin-top: 8px; background: #fff; border: 1px solid var(--aw-border); border-radius: var(--rs); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#visualCatalogueAdmin .vc-status { margin: 0; color: var(--inf); font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+#visualCatalogueAdmin .vc-status:not(:empty) { padding: 11px 14px; border: 1px solid var(--inf-bd); background: var(--inf-bg); border-left: 3px solid var(--sky); border-radius: var(--rs); }
+#visualCatalogueAdmin .vc-status:empty { display: none; }
+@media (max-width: 900px) {
+  #visualCatalogueAdmin .vc-tabs > button { flex: 1 1 120px; }
+}
+@media (max-width: 650px) {
+  #view-admin #mspAdministrationDashboard > .card-h h2, #visualCatalogueAdmin .vc-top h2 { font-size: 21px; }
+  #view-admin #mspAdministrationDashboard > .card-h .hint { margin-left: 0; width: 100%; }
+  #view-admin #mspAdminBody .msp-student-stats { gap: 7px; }
+  #view-admin #mspAdminBody .msp-student-stats > div { padding: 12px 9px 12px 12px; }
+  #view-admin #mspAdminBody .msp-student-stats b { font-size: 23px; }
+  #view-admin #mspAdminBody .msp-student-stats span { font-size: 11px; }
+  #view-admin #mspAdminPanel .msp-admin-filters { grid-template-columns: minmax(0,1fr); }
+  #view-admin .msp-admin-top, #view-admin .msp-admin-item, #visualCatalogueAdmin .vc-card:not(.ccard) { padding: 14px; }
+  #view-admin .msp-admin-shortcuts { width: 100%; }
+  #visualCatalogueAdmin .vc-form, #visualCatalogueAdmin .ccard .detail-grid { grid-template-columns: minmax(0,1fr); }
+  #visualCatalogueAdmin .vc-table { display: block; overflow-x: auto; }
+  #visualCatalogueAdmin .vc-table td, #visualCatalogueAdmin .vc-table th { min-width: 64px; }
+  #visualCatalogueAdmin .vc-top .vc-actions { width: 100%; }
+  #visualCatalogueAdmin #vcBody > .vc-row { padding: 12px; }
+  #visualCatalogueAdmin .ccard .ccard-detail { padding-left: 14px; padding-right: 14px; }
+  #visualCatalogueAdmin .ccard .ccard-top, #visualCatalogueAdmin .ccard .ccard-meta { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 420px) {
+  #visualCatalogueAdmin .vc-tabs > button, #view-admin .msp-admin-tabs > button { flex: 1 1 100px; }
+  #view-admin #mspAdminBody .msp-student-stats > div { padding: 10px 8px 10px 10px; }
+  #view-admin #mspAdminBody .msp-student-stats span { font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-admin #mspAdminBody *, #visualCatalogueAdmin * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Keep the student catalogue's chip treatment even with older editor CSS. */
+#visualCatalogueAdmin button.fchip { min-height: 32px; border: 1.5px solid var(--g2); border-radius: 20px; background: #fff; color: var(--g5); font-size: 12px; padding: 6px 14px; }
+#visualCatalogueAdmin button.fchip:hover:not(:disabled) { background: #fff; border-color: var(--g4); color: var(--g7); }
+#visualCatalogueAdmin button.fchip:is(.active,.vc-selected,[aria-pressed='true']):not(:disabled) { background: var(--aw-navy); color: #fff; border-color: var(--aw-navy); }
+
+#view-admin .msp-admin-item a { color: var(--inf); text-underline-offset: 3px; }
+#view-admin .msp-admin-item .msp-admin-actions select { min-width: 170px; max-width: 100%; }

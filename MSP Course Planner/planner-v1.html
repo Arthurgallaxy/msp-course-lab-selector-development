@@ -7,6 +7,7 @@
     <link id="appFavicon" rel="icon" type="image/png" href="assets/favicon.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet">
+    <link rel="stylesheet" href="advisor/admin-workspace.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         *, *::before, *::after {
@@ -4784,10 +4785,12 @@
             </div>
             <!-- MSP ADMIN DASHBOARD: visible only to verified Supabase admin accounts -->
             <div id="view-admin" class="view">
-                <section id="visualCatalogueAdmin" aria-label="Visual catalogue editor"></section>
-                <details class="card" style="margin-top:18px"><summary class="card-h" style="cursor:pointer;font-weight:650">Other administration tools and legacy catalogue editor</summary>
-                    <div class="card-b" id="mspAdminBody"><p class="msp-caption">Sign in with an admin account to manage reports.</p></div>
-                </details>
+                <div class="card" id="mspAdministrationDashboard">
+                    <div class="card-h"><div class="step">&#9881;</div><h2>Administration</h2><span class="hint">Reports &amp; advisor access</span></div>
+                    <div class="card-b" id="mspAdminBody"><p class="msp-caption">Sign in with an admin account to manage reports and advisor access.</p></div>
+                </div>
+                <!-- Legacy mount only. The visual editor is moved into #view-catalogue at startup. -->
+                <section id="visualCatalogueAdmin" aria-label="Visual catalogue editor" hidden></section>
             </div>
             <!-- ═══ VIEW: INFO ═══ -->
             <div id="view-info" class="view">
@@ -13418,8 +13421,8 @@
                     const contact = desc.sections['Contact'] || '';
                     const coordinator = desc.sections['Course coordinator'] || desc.sections['Coordinator'] || desc.sections['Practical coordinator'] || '';
 
-                    console.log("RAW COORDINATOR DATA:", JSON.stringify(coordinator));
-                    console.log("RAW CONTACT DATA:", JSON.stringify(contact));
+                    //console.log("RAW COORDINATOR DATA:", JSON.stringify(coordinator));
+                    //console.log("RAW CONTACT DATA:", JSON.stringify(contact));
 
                     if (coordinator || contact) {
                         html += '<div class="detail-section"><h4>Contact</h4>';
@@ -14592,4 +14595,5 @@
 <script src="advisor/integrated.js"></script>
 <script src="advisor/catalogue-editor.js"></script>
 <script src="advisor/visual-catalogue-editor.js"></script>
+<script src="advisor/catalogue-tab-integration.js"></script>
 </html>
